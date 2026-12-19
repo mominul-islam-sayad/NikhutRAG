@@ -27,12 +27,12 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
-from transformers import AutoTokenizer, get_linear_schedule_with_warmup
+from transformers import get_linear_schedule_with_warmup
 
 from . import config as cfg
 from . import evaluate as ev
 from .baselines import LexicalOverlapBaseline
-from .data import Collator, build_datasets
+from .data import Collator, build_datasets, load_tokenizer
 from .model import (
     WeightedTokenLoss,
     attach_lora,
@@ -41,11 +41,15 @@ from .model import (
     predict_records,
     predict_word_probs,
     records_from_probs,
+    sync_every_layer,
 )
 
 
 #: Latency cycles through this many test examples at batch size 1.
 LATENCY_EXAMPLES = 30
+
+#: Batches between progress lines within an epoch.
+PROGRESS_EVERY = 500
 
 #: Word-probability thresholds swept on the validation split.
 THRESHOLD_GRID = [round(0.05 * i, 2) for i in range(1, 20)]
@@ -140,24 +144,32 @@ def train(args: argparse.Namespace) -> dict:
 
     set_seed(args.seed)
     run_name = f"{args.backbone.split('/')[-1]}-{'lora' if args.lora else 'full'}"
+    csv_path = Path(args.csv) if args.csv else cfg.CSV_PATH
+    if csv_path.name != cfg.CSV_PATH.name:
+        # Another dataset must never overwrite a Bangla run of the same name.
+        run_name += f"-{csv_path.stem}"
     if args.run_tag:
         run_name += f"-{args.run_tag}"
     if args.limit_rows:
         run_name += "-smoke"
     print(f"[train] run={run_name}  device={device_name}  machine={platform.processor() or platform.machine()}")
 
-    datasets, splits, report, max_length = build_datasets(backbone=args.backbone, verbose=True)
+    datasets, splits, report, max_length = build_datasets(
+        csv_path, backbone=args.backbone, verbose=True, max_length=args.max_length
+    )
     if args.limit_rows:
         # Smoke test only: a code-path check, never a result.
         for name, ds in datasets.items():
             ds.features, ds.meta = ds.features[: args.limit_rows], ds.meta[: args.limit_rows]
             splits[name] = splits[name].head(args.limit_rows)
-    tokenizer = AutoTokenizer.from_pretrained(args.backbone)
+    tokenizer = load_tokenizer(args.backbone)
 
     model = build_model(args.backbone)
     if device_name == "dml":
         n = decompose_layernorms(model)
         print(f"[train] DirectML: {n} LayerNorms decomposed into plain ops (backward is unsupported)")
+    if args.sync_layers:
+        sync_every_layer(model)
     if train_cfg.gradient_checkpointing:
         # Non-reentrant checkpointing works with a frozen (LoRA) backbone
         # without forcing requires_grad onto the inputs.
@@ -165,6 +177,8 @@ def train(args: argparse.Namespace) -> dict:
     if args.lora:
         model = attach_lora(model, args.backbone, train_cfg)
     model.to(device)
+    # Short inputs fit without checkpointing and train faster that way.
+    ckpt_modules = [m for m in model.modules() if hasattr(m, "gradient_checkpointing")]
 
     eff = ev.efficiency_stats(model)
     print(
@@ -194,6 +208,7 @@ def train(args: argparse.Namespace) -> dict:
         flush=True,
     )
 
+    partial = cfg.OUTPUT_DIR / "partial" / f"{run_name}.pt"
     best_score, best_epoch, best_state = -1.0, -1, None
     history: list[dict] = []
     t0 = time.perf_counter()
@@ -205,6 +220,9 @@ def train(args: argparse.Namespace) -> dict:
         for i, batch in enumerate(train_loader, start=1):
             labels = batch.pop("labels").to(device)
             batch = {k: v.to(device) for k, v in batch.items()}
+            if train_cfg.gradient_checkpointing and args.grad_checkpointing_above:
+                for m in ckpt_modules:
+                    m.gradient_checkpointing = batch["input_ids"].shape[1] > args.grad_checkpointing_above
             logits = model(**batch).logits
             loss = loss_fn(logits, labels)
             # The last window of an epoch may hold fewer than `accum` batches.
@@ -212,6 +230,14 @@ def train(args: argparse.Namespace) -> dict:
             (loss / window).backward()
             running += loss.item()
             n_batches += 1
+            if i % PROGRESS_EVERY == 0:
+                done = (epoch - 1) * n_loader + i
+                left = (time.perf_counter() - t0) / done * (train_cfg.epochs * n_loader - done)
+                print(
+                    f"[train]   epoch {epoch} batch {i}/{n_loader}  loss={running / n_batches:.4f}  "
+                    f"at most {left / 3600:.1f}h left",
+                    flush=True,
+                )
             if i % accum and i != n_loader:
                 continue
             torch.nn.utils.clip_grad_norm_(
@@ -244,6 +270,10 @@ def train(args: argparse.Namespace) -> dict:
         if score > best_score:
             best_score, best_epoch = score, epoch
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            if args.save_model:
+                # A crash hours into a run must not lose the best epoch.
+                partial.parent.mkdir(parents=True, exist_ok=True)
+                torch.save({"epoch": epoch, "history": history, "state_dict": best_state}, partial)
         elif epoch - best_epoch >= train_cfg.early_stopping_patience:
             print(f"[train] early stopping at epoch {epoch} (best was {best_epoch})")
             break
@@ -285,6 +315,14 @@ def train(args: argparse.Namespace) -> dict:
             f"word_F1={m['word_f1']:.3f}"
         )
 
+    if len(test_report["per_domain"]) > 1:
+        print("\nper domain:")
+        for d, m in test_report["per_domain"].items():
+            print(
+                f"  {d:<22} n={m['n']:<5} ex_P={m['example_precision']:.3f} ex_R={m['example_recall']:.3f} "
+                f"ex_F1={m['example_f1']:.3f} word_F1={m['word_f1']:.3f}"
+            )
+
     # ---- latency on this machine, never on cloud hardware -------------------
     lat = None
     if not args.skip_latency:
@@ -322,9 +360,10 @@ def train(args: argparse.Namespace) -> dict:
         "use_lora": args.lora,
         "device": device_name,
         "max_length": max_length,
+        "sync_layers": args.sync_layers,
         "word_scheme": report.word_scheme,
         "dataset": {
-            "csv": cfg.CSV_PATH.name,
+            "csv": csv_path.name,
             "rows": report.n_rows,
             "groups": report.n_groups,
             "group_key": report.group_key,
@@ -366,6 +405,7 @@ def train(args: argparse.Namespace) -> dict:
         model.save_pretrained(ckpt)
         tokenizer.save_pretrained(ckpt)
         print(f"[train] checkpoint -> {ckpt}")
+        partial.unlink(missing_ok=True)
 
     return result
 
@@ -373,6 +413,8 @@ def train(args: argparse.Namespace) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backbone", default=cfg.BACKBONE)
+    ap.add_argument("--csv", default=None, help="dataset to train on (default: the Bangla dataset)")
+    ap.add_argument("--max-length", type=int, default=None, help="pin the input length instead of measuring it")
     ap.add_argument("--lora", action="store_true", help="PEFT/LoRA instead of full fine-tuning")
     ap.add_argument("--epochs", type=int, default=cfg.TRAIN.epochs)
     ap.add_argument("--seed", type=int, default=cfg.TRAIN.seed)
@@ -385,6 +427,13 @@ def main() -> None:
     ap.add_argument("--eval-batch-size", type=int, default=None)
     ap.add_argument("--run-tag", default="", help="appended to the run name, e.g. e10-s43")
     ap.add_argument("--grad-checkpointing", action="store_true", help="trade ~30%% speed for memory")
+    ap.add_argument(
+        "--grad-checkpointing-above", type=int, default=0, metavar="N",
+        help="with --grad-checkpointing: only for batches longer than N tokens",
+    )
+    ap.add_argument(
+        "--sync-layers", action="store_true", help="DirectML: wait after each layer; needed for long inputs"
+    )
     ap.add_argument(
         "--limit-rows", type=int, default=0, help="smoke test: N rows per split, run name gets -smoke"
     )

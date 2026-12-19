@@ -11,18 +11,19 @@ Get the data:
       https://raw.githubusercontent.com/ParticleMedia/RAGTruth/main/dataset/source_info.jsonl
 
 Then:
-    python -m src.data_ragtruth --dir data/ragtruth --out data/ragtruth_qa.csv --task QA
+    python -m src.data_ragtruth --out data/ragtruth.csv
+    python -m src.train --csv data/ragtruth.csv --backbone answerdotai/ModernBERT-base ...
+
+Use all three tasks: the published overall scores cover all of them. src/data.py
+keeps the official test set whole (the `split_official` column) and cuts
+validation from the training rows. The exact command is in CLAUDE.md.
 
 Three things this adapter has to get right, all measured on the real files:
 
 1. **Leakage.** Every source_id has exactly 6 responses, one per generating
    model. Splitting rows at random scatters one context across all splits --
-   the same trap as the Bangla `_F`/`_H` twins, six times worse. Emitted ids
-   are `RT_{source_id}_m{k}`, so set in config.py:
-
-       ID_SUFFIX_PATTERN = r"_m\d+$"
-
-   and src/data.py groups the six siblings together automatically.
+   the same trap as the Bangla `_F`/`_H` twins, six times worse. The siblings
+   share a `context_id`, which src/data.py groups on.
 
 2. **Char spans vs words.** RAGTruth annotates character offsets; this pipeline
    labels whitespace words. 5,727 of 14,289 spans (40.1%) cut into the middle
@@ -130,6 +131,9 @@ def load_ragtruth(
     responses = [json.loads(l) for l in resp_path.read_text(encoding="utf-8").splitlines() if l.strip()]
     sources = [json.loads(l) for l in src_path.read_text(encoding="utf-8").splitlines() if l.strip()]
     by_id = {s["source_id"]: s for s in sources}
+    #: One passage appears under two source_ids; both must get one context_id,
+    #: or the same context could land on both sides of a split.
+    context_owner: dict[str, str] = {}
 
     per_source_seen: Counter = Counter()
     rows, total_widened, skipped = [], 0, 0
@@ -144,7 +148,8 @@ def load_ragtruth(
             continue
         if split and r.get("split") != split:
             continue
-        if drop_bad_quality and r.get("quality") != "good":
+        # Training rows only: the official test set stays complete (2,700 rows).
+        if drop_bad_quality and r.get("split") != "test" and r.get("quality") != "good":
             continue
 
         k = per_source_seen[r["source_id"]]
@@ -165,7 +170,7 @@ def load_ragtruth(
                 "id": f"RT_{r['source_id']}_m{k}",
                 # Several models answer each source; they share its context, so
                 # the split must group on the source (ColumnSchema.group).
-                "context_id": f"RT_{r['source_id']}",
+                "context_id": f"RT_{context_owner.setdefault(context, r['source_id'])}",
                 "domain": task_type,
                 "context": context,
                 "question": question,
@@ -177,6 +182,7 @@ def load_ragtruth(
                 "is_human_verified": True,  # RAGTruth is fully human annotated
                 "verification_status": "human_annotated",
                 "split_official": r.get("split"),
+                "quality": r.get("quality"),
                 "model": r.get("model"),
             }
         )
@@ -211,11 +217,9 @@ def _report(df: pd.DataFrame, widened: int, skipped: int) -> None:
     )
 
     # The official split must not scatter one source across sides.
-    base = df["id"].str.replace(r"_m\d+$", "", regex=True)
-    grp = df.assign(base=base).groupby("base")["split_official"].nunique()
+    grp = df.groupby("context_id")["split_official"].nunique()
     bad = int((grp > 1).sum())
     print(f"[ragtruth] official split is source-disjoint: {bad == 0} ({bad} sources straddle)")
-    print(r'[ragtruth] set ID_SUFFIX_PATTERN = r"_m\d+$" in config.py before using src/data.py')
 
 
 def main() -> None:

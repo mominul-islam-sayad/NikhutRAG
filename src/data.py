@@ -333,6 +333,27 @@ def _partition(n: int, fracs: tuple[float, float, float], rng: np.random.Generat
     return [idx[:n_train], idx[n_train : n_train + n_val], idx[n_train + n_val :]]
 
 
+def _official_split_buckets(
+    df: pd.DataFrame, strata: dict[str, np.ndarray], rng: np.random.Generator
+) -> list[list[str]]:
+    """Keep the published test set whole and cut validation from the rest."""
+    col = cfg.OFFICIAL_SPLIT_COLUMN
+    unknown = set(df[col].dropna().unique()) - {"train", "test"}
+    if unknown or df[col].isna().any():
+        raise ValueError(f"{col!r} must be 'train' or 'test' on every row; also found {unknown or 'missing'}")
+    if (df.groupby("group_id")[col].nunique() > 1).any():
+        raise ValueError(f"some groups are in both the official train and test sets ({col!r})")
+    test_ids = set(df.loc[df[col] == "test", "group_id"])
+    buckets: list[list[str]] = [[], [], sorted(test_ids)]
+    val = cfg.OFFICIAL_VAL_FRAC
+    for gids in strata.values():
+        rest = np.array([g for g in gids if g not in test_ids])
+        train_part, val_part, _ = _partition(len(rest), (1 - val, val, 0.0), rng)
+        buckets[0].extend(rest[train_part].tolist())
+        buckets[1].extend(rest[val_part].tolist())
+    return buckets
+
+
 def group_split(
     df: pd.DataFrame,
     schema: cfg.ColumnSchema = cfg.COLUMNS,
@@ -370,11 +391,15 @@ def group_split(
         strata = {"_all": np.array(sorted(df["group_id"].unique()))}
 
     rng = np.random.default_rng(seed)
-    buckets: list[list[str]] = [[], [], []]
-    for _, gids in strata.items():
-        parts = _partition(len(gids), fracs, rng)
-        for b, part in zip(buckets, parts):
-            b.extend(gids[part].tolist())
+    official = cfg.OFFICIAL_SPLIT_COLUMN in df.columns
+    if official:
+        buckets = _official_split_buckets(df, strata, rng)
+    else:
+        buckets = [[], [], []]
+        for _, gids in strata.items():
+            parts = _partition(len(gids), fracs, rng)
+            for b, part in zip(buckets, parts):
+                b.extend(gids[part].tolist())
 
     names = ("train", "val", "test")
     out = {
@@ -393,7 +418,8 @@ def group_split(
                 )
 
     if verbose:
-        print("\n[split] grouped on group_id" + (", stratified by domain" if domain_col else ""))
+        print("\n[split] grouped on group_id" + (", stratified by domain" if domain_col else "")
+              + (", official test set kept whole" if official else ""))
         for name in names:
             d = out[name]
             share = f"{len(d) / max(len(df), 1):.0%}"
@@ -412,6 +438,14 @@ def group_split(
 # --------------------------------------------------------------------------
 # Tokenization and label alignment
 # --------------------------------------------------------------------------
+
+
+def load_tokenizer(backbone: str):
+    """The backbone's tokenizer, set up for input that is already split into words."""
+    from transformers import AutoTokenizer
+
+    kwargs = {"add_prefix_space": True} if cfg.backbone_spec(backbone).add_prefix_space else {}
+    return AutoTokenizer.from_pretrained(backbone, **kwargs)
 
 
 def _build_pair(question: str, context: str, sep: str) -> list[str]:
@@ -481,13 +515,21 @@ def choose_max_length(
     schema: cfg.ColumnSchema = cfg.COLUMNS,
     sample: int = 1000,
     verbose: bool = True,
+    max_length: int | None = None,
 ) -> int:
     """Measure the data rather than assuming a length.
 
     Returns the configured int when MAX_LENGTH is pinned; otherwise covers
     AUTO_LENGTH_PERCENTILE of examples, rounded up and capped at the smaller of
-    AUTO_LENGTH_CAP and the backbone's position limit.
+    AUTO_LENGTH_CAP and the backbone's position limit. ``max_length`` overrides
+    both the config and the cap, but never the position limit.
     """
+    if max_length is not None:
+        limit = cfg.backbone_spec(tokenizer.name_or_path).model_max_length
+        if max_length > limit:
+            raise ValueError(f"max_length={max_length} exceeds backbone limit {limit}")
+        return max_length
+
     ceiling = min(cfg.AUTO_LENGTH_CAP, cfg.backbone_spec(tokenizer.name_or_path).model_max_length)
 
     if isinstance(cfg.MAX_LENGTH, int):
@@ -600,13 +642,12 @@ def build_datasets(
     csv_path: Path | str | None = None,
     backbone: str | None = None,
     verbose: bool = True,
+    max_length: int | None = None,
 ) -> tuple[dict[str, TokenClassificationDataset], dict[str, pd.DataFrame], IntegrityReport, int]:
     """Full pipeline: load -> validate -> split -> measure length -> encode."""
-    from transformers import AutoTokenizer
-
     backbone = backbone or cfg.BACKBONE
     df, report = load_dataframe(csv_path, verbose=verbose)
-    tokenizer = AutoTokenizer.from_pretrained(backbone)
+    tokenizer = load_tokenizer(backbone)
     if not tokenizer.is_fast:
         raise ValueError(
             f"{backbone} has no fast tokenizer; word_ids() is unavailable and the "
@@ -614,7 +655,7 @@ def build_datasets(
         )
 
     splits = group_split(df, verbose=verbose)
-    max_length = choose_max_length(df, tokenizer, verbose=verbose)
+    max_length = choose_max_length(df, tokenizer, verbose=verbose, max_length=max_length)
 
     datasets = {
         name: TokenClassificationDataset(part, tokenizer, max_length, report=report)

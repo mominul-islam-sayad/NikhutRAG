@@ -463,6 +463,37 @@ numbers are too coarse to rank these two.
 The latency and "peak memory" rows above suffer the same measurement flaws described
 for the 4,000-row runs.
 
+## RAGTruth arm — set up 2026-12-19, full run NOT done yet
+
+Purpose: an example-level F1 on the official English test set, to set beside Luna and
+LettuceDetect's published numbers. Backbone: English ModernBERT-base (149.6M), full
+fine-tuning, all three tasks (the published overall scores cover all three).
+
+```
+.venv\Scripts\python.exe -m src.data_ragtruth --out data/ragtruth.csv
+$env:HF_HUB_OFFLINE=1
+.venv-dml\Scripts\python.exe -m src.train --csv data/ragtruth.csv --backbone answerdotai/ModernBERT-base --device dml --max-length 2656 --batch-size 1 --grad-accum 16 --eval-batch-size 1 --grad-checkpointing --grad-checkpointing-above 1100 --sync-layers --epochs 2 --save-model
+```
+
+**Estimated ~2.1 h per epoch, ~4.5 h in all** (timed on 61 real rows). Two epochs are ~1,680
+optimizer steps; BanglaBERT peaked around 530. If val word F1 is still rising clearly at
+epoch 2, a longer run is worth it. The best epoch so far is kept in `outputs/partial/` until the run ends.
+
+- **Split:** the official test set is kept whole (2,700 rows, 34.9% hallucinated).
+  Validation is 10% of the training sources: train 13,465 / val 1,459. Bad-quality
+  responses are dropped from training only.
+- **Lexical baseline on that test set:** ex_F1 0.519 (`morph`), word_F1 0.122. It flags
+  almost every answer, so example F1 is close to "always say hallucinated" (0.518).
+- **`add_prefix_space` is required** for ModernBERT on pre-split words; without it
+  "restaurant" becomes "rest" + "aurant". `src/data.py:load_tokenizer` sets it.
+- **Length:** p99 is ~2,200 tokens, max 2,626, so 2656 truncates nothing. The default cap of
+  1024 would cut 18% of rows.
+- **GPU memory:** needs both `--grad-checkpointing` and `--sync-layers`. DirectML frees a
+  layer's memory only when its queue drains, so without the sync it runs out of 8 GB.
+  Checkpointing only above 1,100 tokens is ~16% faster; a 1,500 cutoff ran out of memory.
+- **Comparable with published work: example-level F1 only.** Our span F1 needs exact word
+  boundaries; published span scores on RAGTruth are computed differently.
+
 ## Repo layout
 
 ```
@@ -487,7 +518,7 @@ for the 4,000-row runs.
 │   └── data_ragtruth.py # RAGTruth adapter for the English arm
 ├── app/
 │   ├── _loader.py       # checkpoint loading + inference shared by UI and API
-│   ├── streamlit_app.py # Streamlit demo
+│   ├── streamlit_app.py # Streamlit demo; UI and API open with config.DEMO_CHECKPOINT
 │   └── api.py           # FastAPI + Uvicorn backend, promised by the paper
 └── outputs/             # checkpoints, metrics JSON, plots (the paper's "Data Store D1")
 ```

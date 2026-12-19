@@ -227,7 +227,14 @@ def per_domain_metrics(records: Sequence[Record]) -> dict[str, dict]:
     for d in sorted({r.domain for r in records if r.domain}):
         subset = [r for r in records if r.domain == d]
         em = example_level_metrics(subset)
-        out[d] = {"n": len(subset), "example_f1": em.f1, "accuracy": em.accuracy}
+        out[d] = {
+            "n": len(subset),
+            "example_f1": em.f1,
+            "accuracy": em.accuracy,
+            "example_precision": em.precision,
+            "example_recall": em.recall,
+            "word_f1": word_level_metrics(subset).f1,
+        }
     return out
 
 

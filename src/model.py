@@ -73,6 +73,27 @@ def decompose_layernorms(module: nn.Module) -> int:
     return n
 
 
+def sync_every_layer(model) -> None:
+    """Make DirectML finish each encoder layer before starting the next.
+
+    DirectML queues work and frees a layer's scratch memory only once the queue
+    drains, so a long RAGTruth input runs out of the RX 6600's 8GB although it
+    fits. Reading one number back forces the wait; results do not change.
+    Latency must be measured with it on too: without it the input does not run.
+    """
+
+    def wait(out):
+        out = out[0] if isinstance(out, tuple) else out
+        out.flatten()[:1].detach().cpu()
+
+    layers = [m for m in model.modules() if type(m).__name__.endswith("EncoderLayer")]
+    if not layers:
+        raise ValueError("no encoder layers found to synchronise")
+    for layer in layers:
+        layer.register_forward_hook(lambda mod, args, out: wait(out))
+        layer.register_full_backward_hook(lambda mod, gin, gout: wait(gout))
+
+
 def _module_suffixes(model) -> set[str]:
     return {name.rsplit(".", 1)[-1] for name, _ in model.named_modules()}
 

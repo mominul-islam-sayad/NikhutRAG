@@ -26,9 +26,14 @@ from transformers import AutoTokenizer  # noqa: E402
 from src import config as cfg  # noqa: E402
 from src import evaluate as ev  # noqa: E402
 from src.baselines import LexicalOverlapBaseline  # noqa: E402
+from src.data import load_tokenizer  # noqa: E402
 from src.model import build_model, predict_one  # noqa: E402
 
 DEFAULT_MAX_LENGTH = 256
+
+#: Throwaway predictions made while loading, so the first real check is not the
+#: slow one.
+WARMUP_CALLS = 3
 
 
 @dataclass
@@ -52,6 +57,24 @@ def find_checkpoints() -> list[Path]:
     return sorted(p for p in root.iterdir() if p.is_dir() and any(p.iterdir()))
 
 
+def default_checkpoint() -> Path | None:
+    """The configured demo checkpoint, or the first one found if it is missing."""
+    found = find_checkpoints()
+    preferred = [p for p in found if p.name == cfg.DEMO_CHECKPOINT]
+    return (preferred or found or [None])[0]
+
+
+def _warm_up(bundle: Bundle) -> Bundle:
+    for _ in range(WARMUP_CALLS):
+        analyze(
+            bundle,
+            question="বাংলাদেশের রাজধানী কোথায়?",
+            context="বাংলাদেশের রাজধানী ঢাকা। " * 20,
+            answer="বাংলাদেশের রাজধানী ঢাকা।",
+        )
+    return bundle
+
+
 def _metrics_for(run_name: str) -> dict:
     path = cfg.METRICS_DIR / f"{run_name}.json"
     if not path.exists():
@@ -70,21 +93,22 @@ def load_bundle(checkpoint: str | Path | None = None, device: str = "cpu") -> Bu
     exists.
     """
     if checkpoint is None:
-        found = find_checkpoints()
-        checkpoint = found[0] if found else None
+        checkpoint = default_checkpoint()
 
     if checkpoint is None:
         backbone = cfg.BACKBONE
         model = build_model(backbone)
         tok = AutoTokenizer.from_pretrained(backbone)
-        return Bundle(
-            model=model.eval().to(device),
-            tokenizer=tok,
-            name="UNTRAINED",
-            backbone=backbone,
-            max_length=DEFAULT_MAX_LENGTH,
-            is_lora=False,
-            device=device,
+        return _warm_up(
+            Bundle(
+                model=model.eval().to(device),
+                tokenizer=tok,
+                name="UNTRAINED",
+                backbone=backbone,
+                max_length=DEFAULT_MAX_LENGTH,
+                is_lora=False,
+                device=device,
+            )
         )
 
     path = Path(checkpoint)
@@ -109,18 +133,20 @@ def load_bundle(checkpoint: str | Path | None = None, device: str = "cpu") -> Bu
     try:
         tok = AutoTokenizer.from_pretrained(path)
     except Exception:  # noqa: BLE001
-        tok = AutoTokenizer.from_pretrained(backbone)
+        tok = load_tokenizer(backbone)
 
-    return Bundle(
-        model=model.eval().to(device),
-        tokenizer=tok,
-        name=run_name,
-        backbone=backbone,
-        max_length=max_length,
-        is_lora=is_lora,
-        word_scheme=word_scheme,
-        device=device,
-        metrics=metrics,
+    return _warm_up(
+        Bundle(
+            model=model.eval().to(device),
+            tokenizer=tok,
+            name=run_name,
+            backbone=backbone,
+            max_length=max_length,
+            is_lora=is_lora,
+            word_scheme=word_scheme,
+            device=device,
+            metrics=metrics,
+        )
     )
 
 

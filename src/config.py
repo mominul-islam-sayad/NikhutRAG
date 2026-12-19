@@ -28,6 +28,10 @@ CHECKPOINT_DIR = OUTPUT_DIR / "checkpoints"
 METRICS_DIR = OUTPUT_DIR / "metrics"
 PLOTS_DIR = OUTPUT_DIR / "plots"
 
+#: Checkpoint the UI and API open with: one of the three headline runs, the seed
+#: with the best *validation* word F1. If it is missing, the first one found is used.
+DEMO_CHECKPOINT = "banglabert-full-e10-s42"
+
 
 # --------------------------------------------------------------------------
 # Dataset schema
@@ -111,6 +115,9 @@ class BackboneSpec:
     lora_targets: tuple[str, ...] | None = None
     #: Hard ceiling from the model's position embeddings.
     model_max_length: int = 512
+    #: Byte-level BPE tokenizers mark a word start with its leading space, which
+    #: pre-split words lack: "restaurant" would become "rest" + "aurant".
+    add_prefix_space: bool = False
 
 
 BACKBONES: dict[str, BackboneSpec] = {
@@ -130,6 +137,14 @@ BACKBONES: dict[str, BackboneSpec] = {
         "costs sequence length and latency, but it cannot run out of context.",
         lora_targets=("Wqkv",),
         model_max_length=8192,
+    ),
+    "answerdotai/ModernBERT-base": BackboneSpec(
+        hf_id="answerdotai/ModernBERT-base",
+        note="English ModernBERT, ~150M, 8192 positions. RAGTruth arm ONLY, never "
+        "for Bangla -- its tokenizer fragments Bangla badly.",
+        lora_targets=("Wqkv",),
+        model_max_length=8192,
+        add_prefix_space=True,
     ),
     "microsoft/mdeberta-v3-base": BackboneSpec(
         hf_id="microsoft/mdeberta-v3-base",
@@ -202,6 +217,12 @@ SPLIT_SEED = 42
 #: Stratify group assignment by domain so a small domain cannot vanish from a
 #: split (Bangladesh Affairs had only 44 rows in the first sample).
 STRATIFY_BY_DOMAIN = True
+
+#: Datasets with a published test set (RAGTruth) carry it in this column. The
+#: test rows are then used as given, and validation is cut from the training
+#: rows only, so scores stay comparable with published ones.
+OFFICIAL_SPLIT_COLUMN = "split_official"
+OFFICIAL_VAL_FRAC = 0.10
 
 
 # --------------------------------------------------------------------------

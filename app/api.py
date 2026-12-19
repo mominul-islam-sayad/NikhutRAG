@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fastapi import FastAPI, HTTPException  # noqa: E402
-from pydantic import BaseModel, Field  # noqa: E402
+from pydantic import BaseModel, Field, field_validator  # noqa: E402
 
 from app._loader import Bundle, analyze, find_checkpoints, load_bundle  # noqa: E402
 from src import config as cfg  # noqa: E402
@@ -48,6 +48,15 @@ class DetectRequest(BaseModel):
     answer: str = Field(..., min_length=1, description="LLM answer to check")
     threshold: float = Field(cfg.SPAN_THRESHOLD, ge=0.0, le=1.0)
     with_baseline: bool = Field(True, description="Also run the lexical baseline")
+
+    @field_validator("answer")
+    @classmethod
+    def answer_not_blank(cls, v: str) -> str:
+        # min_length counts spaces, and an answer with no words would come back
+        # as "not hallucinated".
+        if not v.strip():
+            raise ValueError("answer must contain at least one word")
+        return v
 
 
 class Span(BaseModel):

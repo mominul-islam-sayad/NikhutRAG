@@ -20,7 +20,7 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st  # noqa: E402
 
-from app._loader import Bundle, analyze, find_checkpoints, load_bundle  # noqa: E402
+from app._loader import Bundle, analyze, default_checkpoint, find_checkpoints, load_bundle  # noqa: E402
 
 st.set_page_config(page_title="Bangla RAG Hallucination Detector", page_icon="🔍", layout="wide")
 
@@ -66,7 +66,7 @@ with st.sidebar:
     choice = None
     if ckpts:
         names = [p.name for p in ckpts]
-        picked = st.selectbox("Checkpoint", names, index=0)
+        picked = st.selectbox("Checkpoint", names, index=names.index(default_checkpoint().name))
         choice = str(ckpts[names.index(picked)])
     else:
         st.warning("No checkpoint in outputs/checkpoints. Using the untrained backbone.")

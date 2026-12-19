@@ -48,8 +48,17 @@ def measure(run: str, device_name: str, n_examples: int = N_EXAMPLES) -> dict:
     bundle = load_bundle(ckpt, device="cpu")
     device = resolve_device(device_name)
     model = bundle.model.to(device).eval()
+    if device_name == "dml" and bundle.metrics.get("sync_layers"):
+        from .model import sync_every_layer
 
-    datasets, _, _, max_length = build_datasets(backbone=bundle.backbone, verbose=False)
+        sync_every_layer(model)
+
+    datasets, _, _, max_length = build_datasets(
+        csv_path=cfg.DATA_DIR / bundle.metrics.get("dataset", {}).get("csv", cfg.CSV_PATH.name),
+        backbone=bundle.backbone,
+        verbose=False,
+        max_length=bundle.max_length,
+    )
     test = datasets["test"]
     n = min(n_examples, len(test))
     inputs = [
