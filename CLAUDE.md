@@ -463,7 +463,30 @@ numbers are too coarse to rank these two.
 The latency and "peak memory" rows above suffer the same measurement flaws described
 for the 4,000-row runs.
 
-## RAGTruth arm — set up 2026-12-19, full run NOT done yet
+## RAGTruth arm — full run done 2026-12-20
+
+**Result: overall example F1 76.6% on the official 2,700-row test set (one seed, threshold 0.5).**
+Published figures are from Table 2 of the LettuceDetect paper (arXiv:2502.17125v1), checked at source:
+
+| Example-level F1 (%) | QA | Data2txt | Summary | Overall |
+|---|---|---|---|---|
+| Lexical baseline (`morph`) | — | — | — | 51.9 |
+| Luna | 51.3 | 75.9 | 52.5 | 65.4 |
+| LettuceDetect-base (same ModernBERT-base) | 65.5 | 87.9 | 50.5 | 76.1 |
+| **Ours** | **67.5** | **85.9** | **51.7** | **76.6** |
+| LettuceDetect-large | 70.2 | 88.5 | 59.7 | 79.2 |
+
+- **Claim allowed:** beats Luna by 11.2 points; level with LettuceDetect-base. The 0.5-point
+  gap is one seed, so do not claim to beat it. LettuceDetect-large is 2.6 points ahead.
+- **Not a new method here:** same backbone and approach as LettuceDetect-base, with 2 epochs
+  against their 6. It shows the pipeline reproduces published results.
+- **Overall:** precision 0.855, recall 0.694, AUROC 0.900. Word F1 0.512 (baseline 0.122); 0.558 at
+  the val-tuned threshold 0.25, where example F1 is 0.764.
+- **Weak spot:** summaries, where it catches only 38% of hallucinated answers. Subtle Conflict is n=11.
+- **Val was still rising at epoch 2** (word F1 0.479 → 0.504, ex F1 0.707 → 0.764), so more epochs may help.
+- **Latency misses the 200 ms target:** 228 ms median, 434 ms p95 on the RX 6600, with per-layer
+  sync on. The Bangla model's latency is a separate measurement.
+- Files: `outputs/metrics/ModernBERT-base-full-ragtruth.json`, checkpoint of the same name.
 
 Purpose: an example-level F1 on the official English test set, to set beside Luna and
 LettuceDetect's published numbers. Backbone: English ModernBERT-base (149.6M), full
@@ -475,9 +498,8 @@ $env:HF_HUB_OFFLINE=1
 .venv-dml\Scripts\python.exe -m src.train --csv data/ragtruth.csv --backbone answerdotai/ModernBERT-base --device dml --max-length 2656 --batch-size 1 --grad-accum 16 --eval-batch-size 1 --grad-checkpointing --grad-checkpointing-above 1100 --sync-layers --epochs 2 --save-model
 ```
 
-**Estimated ~2.1 h per epoch, ~4.5 h in all** (timed on 61 real rows). Two epochs are ~1,680
-optimizer steps; BanglaBERT peaked around 530. If val word F1 is still rising clearly at
-epoch 2, a longer run is worth it. The best epoch so far is kept in `outputs/partial/` until the run ends.
+**Took ~2.1 h per epoch, 4.2 h of training, ~4.5 h in all.** The best epoch so far is kept in
+`outputs/partial/` until the run ends.
 
 - **Split:** the official test set is kept whole (2,700 rows, 34.9% hallucinated).
   Validation is 10% of the training sources: train 13,465 / val 1,459. Bad-quality
