@@ -24,11 +24,49 @@ from app._loader import Bundle, analyze, default_checkpoint, find_checkpoints, l
 
 st.set_page_config(page_title="Bangla RAG Hallucination Detector", page_icon="🔍", layout="wide")
 
+# Compact spacing and type, so input and results fit one 1080p screen.
+st.markdown(
+    """<style>
+    [data-testid="stHeader"] {background: transparent; height: 2.5rem}
+    [data-testid="stAppDeployButton"] {display: none}
+    [data-testid="stMainBlockContainer"] {padding: 1rem 2.5rem 1rem}
+    [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] {gap: 0.6rem}
+    [data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"] {margin-bottom: 0 !important}
+    [data-testid="stCaptionContainer"] p {margin-bottom: 0}
+    [data-testid="stSidebarHeader"] {height: 2.5rem; padding-top: 0.5rem; margin-bottom: 0}
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap: 0.6rem}
+    [data-testid="stSidebar"] hr {margin: 0.4rem 0}
+    h1 {font-size: 1.75rem !important; padding: 0 !important}
+    h2 {font-size: 1.15rem !important; padding: 0 !important}
+    h3 {font-size: 1.15rem !important; padding: 0 !important}
+    [data-testid="stMetricValue"] {font-size: 1.5rem; line-height: 1.3}
+    [data-testid="stMetricLabel"] p {font-size: 0.8rem}
+    [data-testid="stTextArea"] textarea {font-size: 0.95rem; padding: 0.5rem 0.75rem}
+    </style>""",
+    unsafe_allow_html=True,
+)
+
 EXAMPLE = {
     "question": "বাংলাদেশের রাজধানী কোথায়?",
     "context": "বাংলাদেশের রাজধানী ঢাকা। এটি দেশের বৃহত্তম শহর এবং প্রধান বাণিজ্যিক কেন্দ্র।",
     "answer": "বাংলাদেশের রাজধানী চট্টগ্রাম।",
 }
+
+
+# Readable names for the sidebar; a run not listed here shows its folder name.
+MODEL_LABELS = {
+    "banglabert-full": "BanglaBERT, full fine-tuning (first run)",
+    "banglabert-lora": "BanglaBERT, LoRA (first run)",
+    "mmBERT-base-lora": "mmBERT, LoRA (multilingual)",
+    "ModernBERT-base-full-ragtruth": "ModernBERT (English only, RAGTruth)",
+}
+for _seed in (42, 43, 44):
+    MODEL_LABELS[f"banglabert-full-e10-s{_seed}"] = f"BanglaBERT, full fine-tuning (seed {_seed})"
+    MODEL_LABELS[f"banglabert-lora-e10-s{_seed}"] = f"BanglaBERT, LoRA (seed {_seed})"
+
+
+def model_label(name: str) -> str:
+    return MODEL_LABELS.get(name, name)
 
 
 @st.cache_resource(show_spinner="Loading model…")
@@ -54,6 +92,37 @@ def highlight(words: list[str], probs: list[float], labels: list[int]) -> str:
     return " ".join(parts)
 
 
+def show_result(b: Bundle, res: dict) -> None:
+    """One model's verdict, highlighted answer and per-word table."""
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Verdict", "Hallucinated" if res["hallucinated"] else "Grounded")
+    c2.metric("Max token probability", f"{res['score']:.3f}")
+    c3.metric("Latency", f"{res['latency_ms']:.0f} ms")
+    st.markdown(
+        f"<div style='font-size:1.2rem;line-height:1.8'>"
+        f"{highlight(res['words'], res['word_probs'], res['word_labels'])}</div>",
+        unsafe_allow_html=True,
+    )
+    if res["spans"]:
+        st.caption("Flagged spans: " + " · ".join(f"“{s['text']}”" for s in res["spans"]))
+    else:
+        st.caption("No span exceeded the threshold.")
+    f1 = ((b.metrics or {}).get("test") or {}).get("word_level", {}).get("f1")
+    if f1 is not None:
+        # The English model is scored on a different test set, so name it.
+        data = "English RAGTruth" if "ragtruth" in b.name else "Bangla"
+        st.caption(f"Word F1 on the {data} test set: {f1:.3f}")
+    with st.expander("Per-word probabilities"):
+        st.dataframe(
+            {
+                "word": res["words"],
+                "p(hallucinated)": [round(p, 4) for p in res["word_probs"]],
+                "flagged": res["word_labels"],
+            },
+            width="stretch",
+        )
+
+
 st.title("🔍 Bangla RAG Hallucination Detector")
 st.caption(
     "Token-level detection with a small encoder. Runs locally — no API calls, no cloud inference."
@@ -64,16 +133,22 @@ ckpts = find_checkpoints()
 with st.sidebar:
     st.header("Model")
     choice = None
+    other_choice = None
     if ckpts:
-        names = [p.name for p in ckpts]
-        picked = st.selectbox("Checkpoint", names, index=names.index(default_checkpoint().name))
-        choice = str(ckpts[names.index(picked)])
+        main = default_checkpoint()
+        others = [p for p in ckpts if p != main]
+        st.success(f"**Main model**  \n{model_label(main.name)}")
+        choice = str(main)
+        if others and st.toggle("Compare another model", value=False):
+            picked = st.selectbox("Other models", others, format_func=lambda p: model_label(p.name))
+            other_choice = str(picked)
     else:
         st.warning("No checkpoint in outputs/checkpoints. Using the untrained backbone.")
     threshold = st.slider("Span threshold", 0.05, 0.95, 0.5, 0.05)
     show_baseline = st.checkbox("Compare with lexical baseline", value=True)
 
 bundle = _load(choice)
+other = _load(other_choice) if other_choice else None
 
 with st.sidebar:
     st.divider()
@@ -101,10 +176,10 @@ if bundle.name == "UNTRAINED":
 # ---- input -----------------------------------------------------------------
 left, right = st.columns(2)
 with left:
-    question = st.text_area("Question", EXAMPLE["question"], height=80)
-    answer = st.text_area("LLM answer (checked for hallucination)", EXAMPLE["answer"], height=120)
+    question = st.text_area("Question", EXAMPLE["question"], height=68)
+    answer = st.text_area("LLM answer (checked for hallucination)", EXAMPLE["answer"], height=80)
 with right:
-    context = st.text_area("Retrieved context (the ground truth)", EXAMPLE["context"], height=224)
+    context = st.text_area("Retrieved context (the ground truth)", EXAMPLE["context"], height=190)
 
 if st.button("Detect hallucinations", type="primary", width="stretch"):
     if not answer.strip():
@@ -113,45 +188,36 @@ if st.button("Detect hallucinations", type="primary", width="stretch"):
 
     res = analyze(bundle, question, context, answer, threshold=threshold, with_baseline=show_baseline)
 
-    verdict, score = res["hallucinated"], res["score"]
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Verdict", "Hallucinated" if verdict else "Grounded")
-    c2.metric("Max token probability", f"{score:.3f}")
-    c3.metric("Latency", f"{res['latency_ms']:.0f} ms")
-
-    st.subheader("Model")
-    st.markdown(
-        f"<div style='font-size:1.15rem;line-height:2.1'>"
-        f"{highlight(res['words'], res['word_probs'], res['word_labels'])}</div>",
-        unsafe_allow_html=True,
-    )
-    if res["spans"]:
-        st.caption("Flagged spans: " + " · ".join(f"“{s['text']}”" for s in res["spans"]))
+    verdict = res["hallucinated"]
+    if other is None:
+        st.subheader("Model")
+        show_result(bundle, res)
     else:
-        st.caption("No span exceeded the threshold.")
+        if "ragtruth" in other.name:
+            st.warning("The comparison model was trained on English only. Its result on Bangla text is not meaningful.")
+        other_res = analyze(other, question, context, answer, threshold=threshold, with_baseline=False)
+        col_main, col_other = st.columns(2, gap="large", border=True)
+        with col_main:
+            st.subheader("Main model")
+            st.markdown(f"**{model_label(bundle.name)}**")
+            show_result(bundle, res)
+        with col_other:
+            st.subheader("Comparison model")
+            st.markdown(f"**{model_label(other.name)}**")
+            show_result(other, other_res)
 
     if show_baseline and "baseline" in res:
         b = res["baseline"]
         st.subheader(f"Lexical baseline ({b['name']})")
         st.markdown(
-            f"<div style='font-size:1.05rem;line-height:2;opacity:.85'>"
+            f"<div style='font-size:1rem;line-height:1.7;opacity:.85'>"
             f"{highlight(res['words'], [float(x) for x in b['word_labels']], b['word_labels'])}</div>",
             unsafe_allow_html=True,
         )
         agree = b["hallucinated"] == verdict
         st.caption(
-            ("Baseline agrees with the model at example level."
+            ("Baseline agrees with the main model at example level."
              if agree else
-             "Baseline **disagrees** with the model at example level.")
+             "Baseline **disagrees** with the main model at example level.")
             + f" Baseline flagged {sum(b['word_labels'])} of {len(res['words'])} words."
-        )
-
-    with st.expander("Per-word probabilities"):
-        st.dataframe(
-            {
-                "word": res["words"],
-                "p(hallucinated)": [round(p, 4) for p in res["word_probs"]],
-                "flagged": res["word_labels"],
-            },
-            width="stretch",
         )
