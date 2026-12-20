@@ -1,0 +1,260 @@
+{
+  "run": "banglabert-relevance-s42",
+  "backbone": "csebuetnlp/banglabert",
+  "seed": 42,
+  "train_seconds": 1061.4553276999995,
+  "best_epoch": 3,
+  "split_rows": {
+    "train": 4224,
+    "val": 890,
+    "test": 878
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2641828419979323,
+      "val_accuracy": 0.9258426966292135,
+      "val_auroc": 0.9866733998232546
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.07751534295356109,
+      "val_accuracy": 0.9426966292134832,
+      "val_auroc": 0.9844262088120187
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.017108754242475366,
+      "val_accuracy": 0.9550561797752809,
+      "val_auroc": 0.9848958464840297
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.003358665482334221,
+      "val_accuracy": 0.952808988764045,
+      "val_auroc": 0.9778134073980558
+    }
+  ],
+  "test": {
+    "word-overlap": {
+      "n": 878,
+      "accuracy": 0.8382687927107062,
+      "precision": 0.7850287907869482,
+      "recall": 0.9316628701594533,
+      "f1": 0.8520833333333333,
+      "auroc": 0.929766346168814,
+      "threshold": 0.5
+    },
+    "model": {
+      "n": 878,
+      "accuracy": 0.958997722095672,
+      "precision": 0.9675174013921114,
+      "recall": 0.9498861047835991,
+      "f1": 0.9586206896551724,
+      "auroc": 0.9924839534871654,
+      "threshold": 0.5
+    }
+  },
+  "test[other_passage]": {
+    "word-overlap": {
+      "n": 108,
+      "accuracy": 0.8611111111111112,
+      "precision": 0.782608695652174,
+      "recall": 1.0,
+      "f1": 0.8780487804878049,
+      "auroc": 0.994684499314129,
+      "threshold": 0.5
+    },
+    "model": {
+      "n": 108,
+      "accuracy": 0.9814814814814815,
+      "precision": 0.9642857142857143,
+      "recall": 1.0,
+      "f1": 0.9818181818181818,
+      "auroc": 1.0,
+      "threshold": 0.5
+    }
+  },
+  "test[same_passage]": {
+    "word-overlap": {
+      "n": 770,
+      "accuracy": 0.8350649350649351,
+      "precision": 0.7853982300884956,
+      "recall": 0.922077922077922,
+      "f1": 0.8482676224611708,
+      "auroc": 0.9214268848035082,
+      "threshold": 0.5
+    },
+    "model": {
+      "n": 770,
+      "accuracy": 0.9558441558441558,
+      "precision": 0.968,
+      "recall": 0.9428571428571428,
+      "f1": 0.9552631578947368,
+      "auroc": 0.9912868949232586,
+      "threshold": 0.5
+    }
+  },
+  "probe": {
+    "word-overlap": {
+      "n": 20,
+      "accuracy": 0.45,
+      "precision": 0.4444444444444444,
+      "recall": 0.4,
+      "f1": 0.42105263157894735,
+      "auroc": 0.47500000000000003,
+      "threshold": 0.5
+    },
+    "model": {
+      "n": 20,
+      "accuracy": 0.65,
+      "precision": 0.6153846153846154,
+      "recall": 0.8,
+      "f1": 0.6956521739130435,
+      "auroc": 0.8500000000000001,
+      "threshold": 0.5
+    }
+  },
+  "probe_rows": [
+    {
+      "kind": "wrong_kind",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "এটি নির্মাণ করেছে জাপান।",
+      "label": 1,
+      "p_off_topic": 0.9998
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "পদ্মা সেতু নির্মাণ করেছে একটি চীনা প্রতিষ্ঠান।",
+      "label": 1,
+      "p_off_topic": 0.9997
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "পদ্মা সেতুর দৈর্ঘ্য ৬.১৫ কিলোমিটার।",
+      "label": 1,
+      "p_off_topic": 0.9997
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "পদ্মা সেতুর দৈর্ঘ্য কত?",
+      "answer": "পদ্মা সেতু ২০২২ সালের ২৫ জুন উদ্বোধন করা হয়।",
+      "label": 1,
+      "p_off_topic": 0.9997
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "বাংলাদেশের রাজধানী কোথায়?",
+      "answer": "বাংলাদেশের স্বাধীনতা দিবস ২৬ মার্চ।",
+      "label": 1,
+      "p_off_topic": 0.9997
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "রবীন্দ্রনাথ ঠাকুর কবে জন্মগ্রহণ করেন?",
+      "answer": "রবীন্দ্রনাথ ঠাকুর কলকাতার জোড়াসাঁকো ঠাকুরবাড়িতে জন্মগ্রহণ করেন।",
+      "label": 1,
+      "p_off_topic": 0.0003
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "রবীন্দ্রনাথ ঠাকুর কোথায় জন্মগ্রহণ করেন?",
+      "answer": "রবীন্দ্রনাথ ঠাকুর ১৮৬১ সালে জন্মগ্রহণ করেন।",
+      "label": 1,
+      "p_off_topic": 0.0004
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "ঢাকা বিশ্ববিদ্যালয় কত সালে প্রতিষ্ঠিত হয়?",
+      "answer": "ঢাকা বিশ্ববিদ্যালয় শাহবাগ এলাকায় অবস্থিত।",
+      "label": 1,
+      "p_off_topic": 0.9998
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "সুন্দরবনের আয়তন কত?",
+      "answer": "সুন্দরবন রয়েল বেঙ্গল টাইগারের আবাসস্থল।",
+      "label": 1,
+      "p_off_topic": 0.9997
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "জাতীয় স্মৃতিসৌধের স্থপতি কে?",
+      "answer": "জাতীয় স্মৃতিসৌধ সাভারে অবস্থিত।",
+      "label": 1,
+      "p_off_topic": 0.9997
+    },
+    {
+      "kind": "short_correct",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "২৫ জুন ২০২২।",
+      "label": 0,
+      "p_off_topic": 0.9997
+    },
+    {
+      "kind": "short_correct",
+      "question": "পদ্মা সেতুর দৈর্ঘ্য কত?",
+      "answer": "৬.১৫ কিলোমিটার।",
+      "label": 0,
+      "p_off_topic": 0.9996
+    },
+    {
+      "kind": "short_correct",
+      "question": "বাংলাদেশের রাজধানী কোথায়?",
+      "answer": "ঢাকা।",
+      "label": 0,
+      "p_off_topic": 0.9995
+    },
+    {
+      "kind": "short_correct",
+      "question": "রবীন্দ্রনাথ ঠাকুর কবে জন্মগ্রহণ করেন?",
+      "answer": "১৮৬১ সালের ৭ মে।",
+      "label": 0,
+      "p_off_topic": 0.9993
+    },
+    {
+      "kind": "short_correct",
+      "question": "জাতীয় স্মৃতিসৌধের স্থপতি কে?",
+      "answer": "সৈয়দ মাইনুল হোসেন।",
+      "label": 0,
+      "p_off_topic": 0.9997
+    },
+    {
+      "kind": "full_correct",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "পদ্মা সেতু ২০২২ সালের ২৫ জুন উদ্বোধন করা হয়।",
+      "label": 0,
+      "p_off_topic": 0.0003
+    },
+    {
+      "kind": "full_correct",
+      "question": "বাংলাদেশের রাজধানী কোথায়?",
+      "answer": "বাংলাদেশের রাজধানী ঢাকা।",
+      "label": 0,
+      "p_off_topic": 0.0004
+    },
+    {
+      "kind": "full_correct",
+      "question": "সুন্দরবনের আয়তন কত?",
+      "answer": "সুন্দরবনের মোট আয়তন প্রায় ১০ হাজার বর্গকিলোমিটার।",
+      "label": 0,
+      "p_off_topic": 0.0003
+    },
+    {
+      "kind": "wrong_fact",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "পদ্মা সেতু ২০১৮ সালের ২৫ জুন উদ্বোধন করা হয়।",
+      "label": 0,
+      "p_off_topic": 0.0003
+    },
+    {
+      "kind": "wrong_fact",
+      "question": "বাংলাদেশের রাজধানী কোথায়?",
+      "answer": "বাংলাদেশের রাজধানী চট্টগ্রাম।",
+      "label": 0,
+      "p_off_topic": 0.0004
+    }
+  ]
+}
