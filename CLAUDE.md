@@ -463,6 +463,30 @@ numbers are too coarse to rank these two.
 The latency and "peak memory" rows above suffer the same measurement flaws described
 for the 4,000-row runs.
 
+## Reworded answers — main model retrained 2026-12-20 (branch `reworded-training`)
+
+The headline model flagged correct answers whenever they were longer and reworded, because the
+4,000-row answers stay close to the passage wording. 1,000 reworded answers were added
+(`data/reworded/`, 250 passages, half correct and half with one wrong part) and BanglaBERT full was
+retrained with the same settings: `--csv data/bangla_plus_reworded.csv --device dml --batch-size 8
+--grad-accum 2 --eval-batch-size 8 --epochs 10 --seed 42|43|44 --run-tag e10-s<seed> --skip-latency --save-model`.
+900 rows went to train, 100 to val, none to test; every original row kept its split (asserted in
+`data/reworded/build_csv.py`).
+
+| seeds 42 / 43 / 44, threshold 0.5 | before | after |
+|---|---|---|
+| reworded check: correct answers flagged (of 30) | 16 / 20 / 18 | **9 / 4 / 9** |
+| reworded check: wrong answers caught (of 30) | 29 / 30 / 30 | 28 / 29 / 30 |
+| reworded check: word F1 (baseline `morph` 0.15) | 0.46 / 0.40 / 0.38 | **0.63 / 0.71 / 0.72** |
+| normal test set: example F1 | 0.924 ± 0.004 | 0.930 ± 0.009 |
+| normal test set: word F1 | 0.835 ± 0.007 | 0.841 ± 0.011 |
+
+- The normal-test gains are within seed noise: claim "no loss", not an improvement.
+- **Not settled:** the same AI wrote the 1,000 training answers and the 60-answer check
+  (`data/long_check_60.csv`), so part of the gain may be its writing style.
+- `data/reworded/review_100_ai_filled.csv` was filled in by an AI. It is not a human check.
+- The demo still opens `banglabert-full-e10-s42`. Rerun the comparison: `python data/reworded/compare.py 42`.
+
 ## RAGTruth arm — full run done 2026-12-20
 
 **Result: overall example F1 76.6% on the official 2,700-row test set (one seed, threshold 0.5).**
