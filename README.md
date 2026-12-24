@@ -59,6 +59,18 @@ Word-overlap baseline: 51.9%.
 
 ## Run the demo
 
+**1. Get the trained models.** They are too large for GitHub. Download
+`SHARE_nikhutrag_models.zip` (2.1 GB) from
+[Google Drive](https://drive.google.com/drive/folders/1Do-TlhXCIsI8v70etWffdtfdAdNknbX3?usp=sharing)
+and extract it into the project folder, so that these four folders exist:
+
+- `outputs/checkpoints/banglabert-full-bangla_plus_reworded-e10-s43`
+- `outputs/checkpoints/ModernBERT-base-full-ragtruth`
+- `outputs/relevance/banglabert-qcheck-s42`
+- `outputs/relevance/ModernBERT-base-qcheck-squad-s42`
+
+**2. Install and start** (Windows PowerShell, from the project folder):
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -69,14 +81,6 @@ python -m venv .venv
 The API gives the same verdict and detects the language:
 `.venv\Scripts\python.exe -m uvicorn app.api:app`, then POST `question`, `context` and
 `answer` to `/detect`.
-
-**The trained models are not in this repository** because they are too large. The demo needs
-these folders under `outputs/`:
-
-- `checkpoints/banglabert-full-bangla_plus_reworded-e10-s43`
-- `checkpoints/ModernBERT-base-full-ragtruth`
-- `relevance/banglabert-qcheck-s42`
-- `relevance/ModernBERT-base-qcheck-squad-s42`
 
 ## Code
 
@@ -90,4 +94,15 @@ these folders under `outputs/`:
 | `outputs/metrics/` | Scores of every run |
 | `data/` | The Bangla dataset and the reworded answers |
 
-RAGTruth and SQuAD are not included. See `src/data_ragtruth.py` and `src/relevance.py`.
+## Training data not included
+
+Only training needs these; the demo does not.
+
+- **RAGTruth:** see the instructions at the top of `src/data_ragtruth.py`.
+- **SQuAD v1.1** (English question check):
+
+```powershell
+mkdir data/squad
+curl.exe -L -o data/squad/train-v1.1.json https://rajpurkar.github.io/SQuAD-explorer/dataset/train-v1.1.json
+curl.exe -L -o data/squad/dev-v1.1.json https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json
+```
