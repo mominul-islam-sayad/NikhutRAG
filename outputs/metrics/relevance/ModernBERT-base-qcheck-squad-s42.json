@@ -1,0 +1,331 @@
+{
+  "run": "ModernBERT-base-qcheck-squad-s42",
+  "lang": "en",
+  "backbone": "answerdotai/ModernBERT-base",
+  "seed": 42,
+  "max_length": 512,
+  "threshold": 0.5,
+  "train_seconds": 8096.7259785999995,
+  "best_epoch": 3,
+  "split_rows": {
+    "train": 13826,
+    "val": 1208,
+    "test": 2382
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.4422117711646781,
+      "val_accuracy": 0.9130794701986755,
+      "val_auroc": 0.9720571466163764
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.21169220456599044,
+      "val_accuracy": 0.9147350993377483,
+      "val_auroc": 0.9754753081005221
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.06437027133216205,
+      "val_accuracy": 0.9221854304635762,
+      "val_auroc": 0.9749380509626769
+    }
+  ],
+  "test": {
+    "word-overlap": {
+      "n": 2382,
+      "accuracy": 0.7670025188916877,
+      "precision": 0.7064935064935065,
+      "recall": 0.9135180520570949,
+      "f1": 0.7967777370926401,
+      "flagged": 0.6465155331654072,
+      "auroc": 0.8113048394726472,
+      "threshold": 0.42857142857142855
+    },
+    "model": {
+      "n": 2382,
+      "accuracy": 0.9286314021830394,
+      "precision": 0.9300758213984835,
+      "recall": 0.9269521410579346,
+      "f1": 0.928511354079058,
+      "flagged": 0.49832073887489503,
+      "auroc": 0.9737804031213673,
+      "threshold": 0.5
+    }
+  },
+  "test[random_question]": {
+    "word-overlap": {
+      "n": 216,
+      "accuracy": 0.9861111111111112,
+      "precision": 0.972972972972973,
+      "recall": 1.0,
+      "f1": 0.9863013698630136,
+      "flagged": 0.5138888888888888,
+      "auroc": 0.9944272976680384,
+      "threshold": 0.42857142857142855
+    },
+    "model": {
+      "n": 216,
+      "accuracy": 0.9953703703703703,
+      "precision": 0.9908256880733946,
+      "recall": 1.0,
+      "f1": 0.9953917050691244,
+      "flagged": 0.5046296296296297,
+      "auroc": 0.9999142661179697,
+      "threshold": 0.5
+    }
+  },
+  "test[similar_question]": {
+    "word-overlap": {
+      "n": 384,
+      "accuracy": 0.9557291666666666,
+      "precision": 0.9581151832460733,
+      "recall": 0.953125,
+      "f1": 0.9556135770234987,
+      "flagged": 0.4973958333333333,
+      "auroc": 0.9896647135416669,
+      "threshold": 0.42857142857142855
+    },
+    "model": {
+      "n": 384,
+      "accuracy": 0.9895833333333334,
+      "precision": 1.0,
+      "recall": 0.9791666666666666,
+      "f1": 0.9894736842105263,
+      "flagged": 0.4895833333333333,
+      "auroc": 0.991943359375,
+      "threshold": 0.5
+    }
+  },
+  "test[squad_sentence]": {
+    "word-overlap": {
+      "n": 1518,
+      "accuracy": 0.7345191040843215,
+      "precision": 0.6827515400410678,
+      "recall": 0.8761528326745718,
+      "f1": 0.7674552798615119,
+      "flagged": 0.6416337285902504,
+      "auroc": 0.8141841164697324,
+      "threshold": 0.42857142857142855
+    },
+    "model": {
+      "n": 1518,
+      "accuracy": 0.8992094861660079,
+      "precision": 0.9007936507936508,
+      "recall": 0.8972332015810277,
+      "f1": 0.899009900990099,
+      "flagged": 0.4980237154150198,
+      "auroc": 0.9556312393569655,
+      "threshold": 0.5
+    }
+  },
+  "test[squad_short]": {
+    "word-overlap": {
+      "n": 264,
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "flagged": 1.0,
+      "auroc": 0.4927685950413223,
+      "threshold": 0.42857142857142855
+    },
+    "model": {
+      "n": 264,
+      "accuracy": 0.9545454545454546,
+      "precision": 0.9477611940298507,
+      "recall": 0.9621212121212122,
+      "f1": 0.9548872180451128,
+      "flagged": 0.5075757575757576,
+      "auroc": 0.9702134986225895,
+      "threshold": 0.5
+    }
+  },
+  "probe": {
+    "word-overlap": {
+      "n": 20,
+      "accuracy": 0.45,
+      "precision": 0.46153846153846156,
+      "recall": 0.6,
+      "f1": 0.5217391304347826,
+      "flagged": 0.65,
+      "auroc": 0.37,
+      "threshold": 0.42857142857142855
+    },
+    "model": {
+      "n": 20,
+      "accuracy": 0.9,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
+      "flagged": 0.5,
+      "auroc": 0.9700000000000001,
+      "threshold": 0.5
+    }
+  },
+  "probe_rows": [
+    {
+      "kind": "wrong_kind",
+      "question": "When was the Eiffel Tower completed?",
+      "answer": "The Eiffel Tower is 330 metres tall.",
+      "label": 1,
+      "p_off_topic": 1.0
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "How tall is the Eiffel Tower?",
+      "answer": "The Eiffel Tower was completed in 1889.",
+      "label": 1,
+      "p_off_topic": 0.9999
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "What is the capital of Australia?",
+      "answer": "Australia's largest city is Sydney, with over five million people.",
+      "label": 1,
+      "p_off_topic": 0.0002
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "Who wrote Pride and Prejudice?",
+      "answer": "Pride and Prejudice was first published in 1813.",
+      "label": 1,
+      "p_off_topic": 1.0
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "How many calories are in a banana?",
+      "answer": "Bananas are rich in potassium and grow in tropical regions.",
+      "label": 1,
+      "p_off_topic": 0.9999
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "What is the boiling point of water at sea level?",
+      "answer": "Water freezes at 0 degrees Celsius.",
+      "label": 1,
+      "p_off_topic": 0.9981
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "How long does it take to boil an egg?",
+      "answer": "Eggs are a good source of protein and vitamin D.",
+      "label": 1,
+      "p_off_topic": 0.9999
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "Where is Mount Everest located?",
+      "answer": "Mount Everest was first climbed in 1953 by Edmund Hillary and Tenzing Norgay.",
+      "label": 1,
+      "p_off_topic": 0.9997
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "What is the weather like in Seattle in winter?",
+      "answer": "Seattle is home to the Space Needle and several major tech companies.",
+      "label": 1,
+      "p_off_topic": 0.9996
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "How do I reset my router?",
+      "answer": "A router forwards data packets between computer networks.",
+      "label": 1,
+      "p_off_topic": 0.9993
+    },
+    {
+      "kind": "short_correct",
+      "question": "When was the Eiffel Tower completed?",
+      "answer": "In 1889.",
+      "label": 0,
+      "p_off_topic": 0.0
+    },
+    {
+      "kind": "short_correct",
+      "question": "How tall is the Eiffel Tower?",
+      "answer": "About 330 metres.",
+      "label": 0,
+      "p_off_topic": 0.0
+    },
+    {
+      "kind": "short_correct",
+      "question": "What is the capital of Australia?",
+      "answer": "Canberra.",
+      "label": 0,
+      "p_off_topic": 0.0001
+    },
+    {
+      "kind": "short_correct",
+      "question": "Who wrote Pride and Prejudice?",
+      "answer": "Jane Austen.",
+      "label": 0,
+      "p_off_topic": 0.0
+    },
+    {
+      "kind": "short_correct",
+      "question": "What is the boiling point of water at sea level?",
+      "answer": "100 degrees Celsius.",
+      "label": 0,
+      "p_off_topic": 0.0001
+    },
+    {
+      "kind": "full_correct",
+      "question": "Where is Mount Everest located?",
+      "answer": "Mount Everest is on the border between Nepal and China, in the Himalayas.",
+      "label": 0,
+      "p_off_topic": 0.0002
+    },
+    {
+      "kind": "full_correct",
+      "question": "How long does it take to boil an egg?",
+      "answer": "A soft-boiled egg takes about 6 minutes, and a hard-boiled egg about 10 to 12 minutes.",
+      "label": 0,
+      "p_off_topic": 0.9987
+    },
+    {
+      "kind": "full_correct",
+      "question": "What is the weather like in Seattle in winter?",
+      "answer": "Winters in Seattle are cool and wet, with frequent rain and temperatures around 5 to 8 degrees Celsius.",
+      "label": 0,
+      "p_off_topic": 0.0001
+    },
+    {
+      "kind": "wrong_fact",
+      "question": "When was the Eiffel Tower completed?",
+      "answer": "The Eiffel Tower was completed in 1925.",
+      "label": 0,
+      "p_off_topic": 0.0
+    },
+    {
+      "kind": "wrong_fact",
+      "question": "What is the capital of Australia?",
+      "answer": "The capital of Australia is Sydney.",
+      "label": 0,
+      "p_off_topic": 0.0001
+    }
+  ],
+  "original test answers": {
+    "word-overlap": {
+      "n": 900,
+      "accuracy": 0.9255555555555556,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "flagged": 0.07444444444444444,
+      "auroc": null,
+      "threshold": 0.42857142857142855
+    },
+    "model": {
+      "n": 900,
+      "accuracy": 0.9622222222222222,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "flagged": 0.03777777777777778,
+      "auroc": null,
+      "threshold": 0.5
+    }
+  }
+}

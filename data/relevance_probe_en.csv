@@ -1,0 +1,21 @@
+kind,question,answer,label
+wrong_kind,When was the Eiffel Tower completed?,The Eiffel Tower is 330 metres tall.,1
+wrong_kind,How tall is the Eiffel Tower?,The Eiffel Tower was completed in 1889.,1
+wrong_kind,What is the capital of Australia?,"Australia's largest city is Sydney, with over five million people.",1
+wrong_kind,Who wrote Pride and Prejudice?,Pride and Prejudice was first published in 1813.,1
+wrong_kind,How many calories are in a banana?,Bananas are rich in potassium and grow in tropical regions.,1
+wrong_kind,What is the boiling point of water at sea level?,Water freezes at 0 degrees Celsius.,1
+wrong_kind,How long does it take to boil an egg?,Eggs are a good source of protein and vitamin D.,1
+wrong_kind,Where is Mount Everest located?,Mount Everest was first climbed in 1953 by Edmund Hillary and Tenzing Norgay.,1
+wrong_kind,What is the weather like in Seattle in winter?,Seattle is home to the Space Needle and several major tech companies.,1
+wrong_kind,How do I reset my router?,A router forwards data packets between computer networks.,1
+short_correct,When was the Eiffel Tower completed?,In 1889.,0
+short_correct,How tall is the Eiffel Tower?,About 330 metres.,0
+short_correct,What is the capital of Australia?,Canberra.,0
+short_correct,Who wrote Pride and Prejudice?,Jane Austen.,0
+short_correct,What is the boiling point of water at sea level?,100 degrees Celsius.,0
+full_correct,Where is Mount Everest located?,"Mount Everest is on the border between Nepal and China, in the Himalayas.",0
+full_correct,How long does it take to boil an egg?,"A soft-boiled egg takes about 6 minutes, and a hard-boiled egg about 10 to 12 minutes.",0
+full_correct,What is the weather like in Seattle in winter?,"Winters in Seattle are cool and wet, with frequent rain and temperatures around 5 to 8 degrees Celsius.",0
+wrong_fact,When was the Eiffel Tower completed?,The Eiffel Tower was completed in 1925.,0
+wrong_fact,What is the capital of Australia?,The capital of Australia is Sydney.,0

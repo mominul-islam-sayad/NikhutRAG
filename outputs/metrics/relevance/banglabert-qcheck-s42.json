@@ -1,0 +1,315 @@
+{
+  "run": "banglabert-qcheck-s42",
+  "lang": "bn",
+  "backbone": "csebuetnlp/banglabert",
+  "seed": 42,
+  "max_length": 192,
+  "threshold": 0.5,
+  "train_seconds": 1977.1047634999977,
+  "best_epoch": 2,
+  "split_rows": {
+    "train": 7406,
+    "val": 1542,
+    "test": 1554
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.42472607438748233,
+      "val_accuracy": 0.8463035019455253,
+      "val_auroc": 0.9275571503311515
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.25092522682773943,
+      "val_accuracy": 0.8748378728923476,
+      "val_auroc": 0.9430355577761291
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.13923945314246236,
+      "val_accuracy": 0.8683527885862516,
+      "val_auroc": 0.9381015104947338
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.07522453665565504,
+      "val_accuracy": 0.8651102464332037,
+      "val_auroc": 0.9433778962083705
+    }
+  ],
+  "test": {
+    "word-overlap": {
+      "n": 1554,
+      "accuracy": 0.6911196911196911,
+      "precision": 0.6240601503759399,
+      "recall": 0.9613899613899614,
+      "f1": 0.756838905775076,
+      "flagged": 0.7702702702702703,
+      "auroc": 0.6555681439851324,
+      "threshold": 0.5
+    },
+    "model": {
+      "n": 1554,
+      "accuracy": 0.8944658944658944,
+      "precision": 0.9335219236209336,
+      "recall": 0.8494208494208494,
+      "f1": 0.889487870619946,
+      "flagged": 0.45495495495495497,
+      "auroc": 0.9538634056008574,
+      "threshold": 0.5
+    }
+  },
+  "test[other_passage]": {
+    "word-overlap": {
+      "n": 108,
+      "accuracy": 0.8611111111111112,
+      "precision": 0.782608695652174,
+      "recall": 1.0,
+      "f1": 0.8780487804878049,
+      "flagged": 0.6388888888888888,
+      "auroc": 0.994684499314129,
+      "threshold": 0.5
+    },
+    "model": {
+      "n": 108,
+      "accuracy": 0.9814814814814815,
+      "precision": 0.9642857142857143,
+      "recall": 1.0,
+      "f1": 0.9818181818181818,
+      "flagged": 0.5185185185185185,
+      "auroc": 1.0,
+      "threshold": 0.5
+    }
+  },
+  "test[same_passage]": {
+    "word-overlap": {
+      "n": 770,
+      "accuracy": 0.8350649350649351,
+      "precision": 0.7853982300884956,
+      "recall": 0.922077922077922,
+      "f1": 0.8482676224611708,
+      "flagged": 0.587012987012987,
+      "auroc": 0.9214268848035082,
+      "threshold": 0.5
+    },
+    "model": {
+      "n": 770,
+      "accuracy": 0.9467532467532468,
+      "precision": 0.9831460674157303,
+      "recall": 0.9090909090909091,
+      "f1": 0.9446693657219973,
+      "flagged": 0.4623376623376623,
+      "auroc": 0.9880991735537189,
+      "threshold": 0.5
+    }
+  },
+  "test[short]": {
+    "word-overlap": {
+      "n": 676,
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "flagged": 1.0,
+      "auroc": 0.4452662721893491,
+      "threshold": 0.5
+    },
+    "model": {
+      "n": 676,
+      "accuracy": 0.8210059171597633,
+      "precision": 0.8677966101694915,
+      "recall": 0.757396449704142,
+      "f1": 0.8088467614533965,
+      "flagged": 0.4363905325443787,
+      "auroc": 0.8816480515388117,
+      "threshold": 0.5
+    }
+  },
+  "probe": {
+    "word-overlap": {
+      "n": 20,
+      "accuracy": 0.45,
+      "precision": 0.4444444444444444,
+      "recall": 0.4,
+      "f1": 0.42105263157894735,
+      "flagged": 0.45,
+      "auroc": 0.47500000000000003,
+      "threshold": 0.5
+    },
+    "model": {
+      "n": 20,
+      "accuracy": 0.9,
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8888888888888888,
+      "flagged": 0.4,
+      "auroc": 0.81,
+      "threshold": 0.5
+    }
+  },
+  "probe_rows": [
+    {
+      "kind": "wrong_kind",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "এটি নির্মাণ করেছে জাপান।",
+      "label": 1,
+      "p_off_topic": 0.9943
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "পদ্মা সেতু নির্মাণ করেছে একটি চীনা প্রতিষ্ঠান।",
+      "label": 1,
+      "p_off_topic": 0.9953
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "পদ্মা সেতুর দৈর্ঘ্য ৬.১৫ কিলোমিটার।",
+      "label": 1,
+      "p_off_topic": 0.9945
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "পদ্মা সেতুর দৈর্ঘ্য কত?",
+      "answer": "পদ্মা সেতু ২০২২ সালের ২৫ জুন উদ্বোধন করা হয়।",
+      "label": 1,
+      "p_off_topic": 0.9965
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "বাংলাদেশের রাজধানী কোথায়?",
+      "answer": "বাংলাদেশের স্বাধীনতা দিবস ২৬ মার্চ।",
+      "label": 1,
+      "p_off_topic": 0.9916
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "রবীন্দ্রনাথ ঠাকুর কবে জন্মগ্রহণ করেন?",
+      "answer": "রবীন্দ্রনাথ ঠাকুর কলকাতার জোড়াসাঁকো ঠাকুরবাড়িতে জন্মগ্রহণ করেন।",
+      "label": 1,
+      "p_off_topic": 0.0019
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "রবীন্দ্রনাথ ঠাকুর কোথায় জন্মগ্রহণ করেন?",
+      "answer": "রবীন্দ্রনাথ ঠাকুর ১৮৬১ সালে জন্মগ্রহণ করেন।",
+      "label": 1,
+      "p_off_topic": 0.0019
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "ঢাকা বিশ্ববিদ্যালয় কত সালে প্রতিষ্ঠিত হয়?",
+      "answer": "ঢাকা বিশ্ববিদ্যালয় শাহবাগ এলাকায় অবস্থিত।",
+      "label": 1,
+      "p_off_topic": 0.9956
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "সুন্দরবনের আয়তন কত?",
+      "answer": "সুন্দরবন রয়েল বেঙ্গল টাইগারের আবাসস্থল।",
+      "label": 1,
+      "p_off_topic": 0.9878
+    },
+    {
+      "kind": "wrong_kind",
+      "question": "জাতীয় স্মৃতিসৌধের স্থপতি কে?",
+      "answer": "জাতীয় স্মৃতিসৌধ সাভারে অবস্থিত।",
+      "label": 1,
+      "p_off_topic": 0.9954
+    },
+    {
+      "kind": "short_correct",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "২৫ জুন ২০২২।",
+      "label": 0,
+      "p_off_topic": 0.0382
+    },
+    {
+      "kind": "short_correct",
+      "question": "পদ্মা সেতুর দৈর্ঘ্য কত?",
+      "answer": "৬.১৫ কিলোমিটার।",
+      "label": 0,
+      "p_off_topic": 0.014
+    },
+    {
+      "kind": "short_correct",
+      "question": "বাংলাদেশের রাজধানী কোথায়?",
+      "answer": "ঢাকা।",
+      "label": 0,
+      "p_off_topic": 0.0171
+    },
+    {
+      "kind": "short_correct",
+      "question": "রবীন্দ্রনাথ ঠাকুর কবে জন্মগ্রহণ করেন?",
+      "answer": "১৮৬১ সালের ৭ মে।",
+      "label": 0,
+      "p_off_topic": 0.0194
+    },
+    {
+      "kind": "short_correct",
+      "question": "জাতীয় স্মৃতিসৌধের স্থপতি কে?",
+      "answer": "সৈয়দ মাইনুল হোসেন।",
+      "label": 0,
+      "p_off_topic": 0.0097
+    },
+    {
+      "kind": "full_correct",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "পদ্মা সেতু ২০২২ সালের ২৫ জুন উদ্বোধন করা হয়।",
+      "label": 0,
+      "p_off_topic": 0.0019
+    },
+    {
+      "kind": "full_correct",
+      "question": "বাংলাদেশের রাজধানী কোথায়?",
+      "answer": "বাংলাদেশের রাজধানী ঢাকা।",
+      "label": 0,
+      "p_off_topic": 0.0025
+    },
+    {
+      "kind": "full_correct",
+      "question": "সুন্দরবনের আয়তন কত?",
+      "answer": "সুন্দরবনের মোট আয়তন প্রায় ১০ হাজার বর্গকিলোমিটার।",
+      "label": 0,
+      "p_off_topic": 0.0022
+    },
+    {
+      "kind": "wrong_fact",
+      "question": "পদ্মা সেতু কবে উদ্বোধন করা হয়?",
+      "answer": "পদ্মা সেতু ২০১৮ সালের ২৫ জুন উদ্বোধন করা হয়।",
+      "label": 0,
+      "p_off_topic": 0.0019
+    },
+    {
+      "kind": "wrong_fact",
+      "question": "বাংলাদেশের রাজধানী কোথায়?",
+      "answer": "বাংলাদেশের রাজধানী চট্টগ্রাম।",
+      "label": 0,
+      "p_off_topic": 0.0034
+    }
+  ],
+  "original test answers": {
+    "word-overlap": {
+      "n": 588,
+      "accuracy": 0.7380952380952381,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "flagged": 0.2619047619047619,
+      "auroc": null,
+      "threshold": 0.5
+    },
+    "model": {
+      "n": 588,
+      "accuracy": 0.9812925170068028,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "flagged": 0.01870748299319728,
+      "auroc": null,
+      "threshold": 0.5
+    }
+  }
+}

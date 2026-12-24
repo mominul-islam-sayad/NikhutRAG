@@ -1,0 +1,773 @@
+{
+  "run": "banglabert-full-bangla_plus_reworded-e10-s44",
+  "backbone": "csebuetnlp/banglabert",
+  "use_lora": false,
+  "device": "dml",
+  "max_length": 320,
+  "sync_layers": false,
+  "word_scheme": "regex",
+  "dataset": {
+    "csv": "bangla_plus_reworded.csv",
+    "rows": 5000,
+    "groups": 943,
+    "group_key": "context_id",
+    "split_rows": {
+      "train": 3724,
+      "val": 688,
+      "test": 588
+    }
+  },
+  "seed": 44,
+  "config": {
+    "backbone": "csebuetnlp/banglabert",
+    "epochs": 10,
+    "train_batch_size": 8,
+    "eval_batch_size": 8,
+    "learning_rate": 3e-05,
+    "lora_learning_rate": 0.0003,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "max_grad_norm": 1.0,
+    "seed": 42,
+    "fp16": false,
+    "use_lora": false,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.1,
+    "positive_class_weight": 1.0,
+    "grad_accum_steps": 2,
+    "gradient_checkpointing": false,
+    "early_stopping_patience": 2,
+    "metric_for_best_model": "token_f1",
+    "extra": {}
+  },
+  "efficiency": {
+    "total_params": 110028290,
+    "trainable_params": 110028290,
+    "trainable_pct": 100.0,
+    "param_budget_500m_ok": true,
+    "fp32_size_mb": 419.72461700439453
+  },
+  "train_seconds": 2217.0900925999995,
+  "peak_memory_mb": 2572.765625,
+  "best_epoch": 5,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2677106539570914,
+      "val_word_f1": 0.7380211574362165,
+      "val_example_f1": 0.8215488215488216,
+      "val_auroc": 0.968783802055165
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.08270105987071767,
+      "val_word_f1": 0.8347062053816584,
+      "val_example_f1": 0.9285714285714286,
+      "val_auroc": 0.9785356949702543
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.04167626512585639,
+      "val_word_f1": 0.8500270709258256,
+      "val_example_f1": 0.9357249626307922,
+      "val_auroc": 0.9812821119524068
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.025220587936054133,
+      "val_word_f1": 0.843798650752465,
+      "val_example_f1": 0.9266187050359712,
+      "val_auroc": 0.9821947674418605
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.013450126116320914,
+      "val_word_f1": 0.8597938144329897,
+      "val_example_f1": 0.9342857142857143,
+      "val_auroc": 0.9830567198485668
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.007190204322940916,
+      "val_word_f1": 0.841081081081081,
+      "val_example_f1": 0.9313432835820895,
+      "val_auroc": 0.9808511357490536
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.005551813920518151,
+      "val_word_f1": 0.8471204188481676,
+      "val_example_f1": 0.9346879535558781,
+      "val_auroc": 0.9826088426176312
+    }
+  ],
+  "test": {
+    "name": "banglabert-full-bangla_plus_reworded-e10-s44",
+    "n_examples": 588,
+    "word_level": {
+      "precision": 0.8731924360400445,
+      "recall": 0.8333333333333334,
+      "f1": 0.8527973927213471,
+      "support": 942,
+      "tp": 785,
+      "fp": 114,
+      "fn": 157
+    },
+    "example_level": {
+      "precision": 0.951048951048951,
+      "recall": 0.9251700680272109,
+      "f1": 0.9379310344827586,
+      "accuracy": 0.9387755102040817,
+      "auroc": 0.9811421167106299,
+      "n": 588
+    },
+    "span_level": {
+      "exact": 0.6122448979591837,
+      "partial": 0.9251700680272109,
+      "precision": 0.5863192182410424,
+      "recall": 0.6122448979591837,
+      "f1": 0.5990016638935108,
+      "n_gold": 294,
+      "n_unusable": 0
+    },
+    "per_type": {
+      "contradiction": {
+        "n": 58,
+        "n_hallucinated": 58,
+        "example_recall": 0.9827586206896551,
+        "word_f1": 0.8864864864864865
+      },
+      "date_error": {
+        "n": 41,
+        "n_hallucinated": 41,
+        "example_recall": 1.0,
+        "word_f1": 0.8382352941176471
+      },
+      "entity_replacement": {
+        "n": 46,
+        "n_hallucinated": 46,
+        "example_recall": 0.8260869565217391,
+        "word_f1": 0.7227722772277227
+      },
+      "fabricated_info": {
+        "n": 44,
+        "n_hallucinated": 44,
+        "example_recall": 1.0,
+        "word_f1": 0.9792284866468842
+      },
+      "none": {
+        "n": 294,
+        "n_hallucinated": 0,
+        "example_recall": null,
+        "word_f1": 0.0
+      },
+      "number_error": {
+        "n": 59,
+        "n_hallucinated": 59,
+        "example_recall": 0.9830508474576272,
+        "word_f1": 0.8723404255319149
+      },
+      "omission": {
+        "n": 46,
+        "n_hallucinated": 46,
+        "example_recall": 0.7391304347826086,
+        "word_f1": 0.6528925619834711
+      }
+    },
+    "per_domain": {
+      "Agriculture": {
+        "n": 76,
+        "example_f1": 0.9066666666666666,
+        "accuracy": 0.9078947368421053,
+        "example_precision": 0.918918918918919,
+        "example_recall": 0.8947368421052632,
+        "word_f1": 0.8306451612903226
+      },
+      "Bangladesh Affairs": {
+        "n": 74,
+        "example_f1": 0.9428571428571428,
+        "accuracy": 0.9459459459459459,
+        "example_precision": 1.0,
+        "example_recall": 0.8918918918918919,
+        "word_f1": 0.8209606986899564
+      },
+      "Education": {
+        "n": 78,
+        "example_f1": 0.987012987012987,
+        "accuracy": 0.9871794871794872,
+        "example_precision": 1.0,
+        "example_recall": 0.9743589743589743,
+        "word_f1": 0.8774703557312253
+      },
+      "Government Services": {
+        "n": 64,
+        "example_f1": 0.8888888888888888,
+        "accuracy": 0.890625,
+        "example_precision": 0.9032258064516129,
+        "example_recall": 0.875,
+        "word_f1": 0.7904761904761904
+      },
+      "Healthcare": {
+        "n": 72,
+        "example_f1": 0.9444444444444444,
+        "accuracy": 0.9444444444444444,
+        "example_precision": 0.9444444444444444,
+        "example_recall": 0.9444444444444444,
+        "word_f1": 0.8421052631578947
+      },
+      "History": {
+        "n": 68,
+        "example_f1": 0.9696969696969697,
+        "accuracy": 0.9705882352941176,
+        "example_precision": 1.0,
+        "example_recall": 0.9411764705882353,
+        "word_f1": 0.92018779342723
+      },
+      "Science & Technology": {
+        "n": 76,
+        "example_f1": 0.9382716049382716,
+        "accuracy": 0.9342105263157895,
+        "example_precision": 0.8837209302325582,
+        "example_recall": 1.0,
+        "word_f1": 0.8744939271255061
+      },
+      "Universities": {
+        "n": 80,
+        "example_f1": 0.9210526315789473,
+        "accuracy": 0.925,
+        "example_precision": 0.9722222222222222,
+        "example_recall": 0.875,
+        "word_f1": 0.8620689655172413
+      }
+    }
+  },
+  "threshold_tuned": 0.7,
+  "test_tuned": {
+    "name": "banglabert-full-bangla_plus_reworded-e10-s44 @t=0.7",
+    "n_examples": 588,
+    "word_level": {
+      "precision": 0.8917647058823529,
+      "recall": 0.8046709129511678,
+      "f1": 0.8459821428571429,
+      "support": 942,
+      "tp": 758,
+      "fp": 92,
+      "fn": 184
+    },
+    "example_level": {
+      "precision": 0.956989247311828,
+      "recall": 0.9081632653061225,
+      "f1": 0.9319371727748691,
+      "accuracy": 0.9336734693877551,
+      "auroc": 0.9811421167106299,
+      "n": 588
+    },
+    "span_level": {
+      "exact": 0.6054421768707483,
+      "partial": 0.9081632653061225,
+      "precision": 0.5894039735099338,
+      "recall": 0.6054421768707483,
+      "f1": 0.5973154362416107,
+      "n_gold": 294,
+      "n_unusable": 0
+    },
+    "per_type": {
+      "contradiction": {
+        "n": 58,
+        "n_hallucinated": 58,
+        "example_recall": 0.9655172413793104,
+        "word_f1": 0.8627450980392157
+      },
+      "date_error": {
+        "n": 41,
+        "n_hallucinated": 41,
+        "example_recall": 1.0,
+        "word_f1": 0.8125
+      },
+      "entity_replacement": {
+        "n": 46,
+        "n_hallucinated": 46,
+        "example_recall": 0.782608695652174,
+        "word_f1": 0.7046632124352331
+      },
+      "fabricated_info": {
+        "n": 44,
+        "n_hallucinated": 44,
+        "example_recall": 1.0,
+        "word_f1": 0.9792284866468842
+      },
+      "none": {
+        "n": 294,
+        "n_hallucinated": 0,
+        "example_recall": null,
+        "word_f1": 0.0
+      },
+      "number_error": {
+        "n": 59,
+        "n_hallucinated": 59,
+        "example_recall": 0.9830508474576272,
+        "word_f1": 0.8901098901098901
+      },
+      "omission": {
+        "n": 46,
+        "n_hallucinated": 46,
+        "example_recall": 0.6956521739130435,
+        "word_f1": 0.6239316239316239
+      }
+    },
+    "per_domain": {
+      "Agriculture": {
+        "n": 76,
+        "example_f1": 0.8918918918918919,
+        "accuracy": 0.8947368421052632,
+        "example_precision": 0.9166666666666666,
+        "example_recall": 0.868421052631579,
+        "word_f1": 0.8215767634854771
+      },
+      "Bangladesh Affairs": {
+        "n": 74,
+        "example_f1": 0.9117647058823529,
+        "accuracy": 0.918918918918919,
+        "example_precision": 1.0,
+        "example_recall": 0.8378378378378378,
+        "word_f1": 0.7892376681614349
+      },
+      "Education": {
+        "n": 78,
+        "example_f1": 0.9736842105263158,
+        "accuracy": 0.9743589743589743,
+        "example_precision": 1.0,
+        "example_recall": 0.9487179487179487,
+        "word_f1": 0.8755020080321285
+      },
+      "Government Services": {
+        "n": 64,
+        "example_f1": 0.8888888888888888,
+        "accuracy": 0.890625,
+        "example_precision": 0.9032258064516129,
+        "example_recall": 0.875,
+        "word_f1": 0.7941176470588235
+      },
+      "Healthcare": {
+        "n": 72,
+        "example_f1": 0.9428571428571428,
+        "accuracy": 0.9444444444444444,
+        "example_precision": 0.9705882352941176,
+        "example_recall": 0.9166666666666666,
+        "word_f1": 0.82
+      },
+      "History": {
+        "n": 68,
+        "example_f1": 0.9696969696969697,
+        "accuracy": 0.9705882352941176,
+        "example_precision": 1.0,
+        "example_recall": 0.9411764705882353,
+        "word_f1": 0.9178743961352657
+      },
+      "Science & Technology": {
+        "n": 76,
+        "example_f1": 0.95,
+        "accuracy": 0.9473684210526315,
+        "example_precision": 0.9047619047619048,
+        "example_recall": 1.0,
+        "word_f1": 0.8786610878661087
+      },
+      "Universities": {
+        "n": 80,
+        "example_f1": 0.9210526315789473,
+        "accuracy": 0.925,
+        "example_precision": 0.9722222222222222,
+        "example_recall": 0.875,
+        "word_f1": 0.8646288209606987
+      }
+    }
+  },
+  "val_threshold_sweep": [
+    {
+      "threshold": 0.05,
+      "word_f1": 0.8099861303744799,
+      "span_f1": 0.506426735218509
+    },
+    {
+      "threshold": 0.1,
+      "word_f1": 0.8245363766048502,
+      "span_f1": 0.5281045751633987
+    },
+    {
+      "threshold": 0.15,
+      "word_f1": 0.8309927360774818,
+      "span_f1": 0.5570291777188329
+    },
+    {
+      "threshold": 0.2,
+      "word_f1": 0.8379833578071464,
+      "span_f1": 0.5771276595744682
+    },
+    {
+      "threshold": 0.25,
+      "word_f1": 0.8436112481499753,
+      "span_f1": 0.5946666666666667
+    },
+    {
+      "threshold": 0.3,
+      "word_f1": 0.849,
+      "span_f1": 0.6026666666666667
+    },
+    {
+      "threshold": 0.35,
+      "word_f1": 0.850956696878147,
+      "span_f1": 0.6104417670682731
+    },
+    {
+      "threshold": 0.4,
+      "word_f1": 0.8559837728194726,
+      "span_f1": 0.6234817813765183
+    },
+    {
+      "threshold": 0.45,
+      "word_f1": 0.8575819672131147,
+      "span_f1": 0.6141304347826086
+    },
+    {
+      "threshold": 0.5,
+      "word_f1": 0.8597938144329897,
+      "span_f1": 0.6221009549795362
+    },
+    {
+      "threshold": 0.55,
+      "word_f1": 0.861729673744174,
+      "span_f1": 0.6356164383561643
+    },
+    {
+      "threshold": 0.6,
+      "word_f1": 0.8613138686131386,
+      "span_f1": 0.6336088154269972
+    },
+    {
+      "threshold": 0.65,
+      "word_f1": 0.8614900314795383,
+      "span_f1": 0.6371191135734072
+    },
+    {
+      "threshold": 0.7,
+      "word_f1": 0.8625994694960212,
+      "span_f1": 0.6385372714486639
+    },
+    {
+      "threshold": 0.75,
+      "word_f1": 0.8599033816425121,
+      "span_f1": 0.6336633663366337
+    },
+    {
+      "threshold": 0.8,
+      "word_f1": 0.8521739130434782,
+      "span_f1": 0.630527817403709
+    },
+    {
+      "threshold": 0.85,
+      "word_f1": 0.851627137341423,
+      "span_f1": 0.6386066763425254
+    },
+    {
+      "threshold": 0.9,
+      "word_f1": 0.8446438586651711,
+      "span_f1": 0.638235294117647
+    },
+    {
+      "threshold": 0.95,
+      "word_f1": 0.8319907940161104,
+      "span_f1": 0.6101190476190476
+    }
+  ],
+  "baselines": [
+    {
+      "name": "lexical-overlap[exact]",
+      "n_examples": 588,
+      "word_level": {
+        "precision": 0.2380736029077692,
+        "recall": 0.5562632696390658,
+        "f1": 0.33343938911867643,
+        "support": 942,
+        "tp": 524,
+        "fp": 1677,
+        "fn": 418
+      },
+      "example_level": {
+        "precision": 0.5233644859813084,
+        "recall": 0.9523809523809523,
+        "f1": 0.6755126658624849,
+        "accuracy": 0.5425170068027211,
+        "auroc": 0.6408498773659125,
+        "n": 588
+      },
+      "span_level": {
+        "exact": 0.20748299319727892,
+        "partial": 0.8197278911564626,
+        "precision": 0.04332386363636364,
+        "recall": 0.20748299319727892,
+        "f1": 0.07168037602820213,
+        "n_gold": 294,
+        "n_unusable": 0
+      },
+      "per_type": {
+        "contradiction": {
+          "n": 58,
+          "n_hallucinated": 58,
+          "example_recall": 0.9827586206896551,
+          "word_f1": 0.4166666666666667
+        },
+        "date_error": {
+          "n": 41,
+          "n_hallucinated": 41,
+          "example_recall": 1.0,
+          "word_f1": 0.45
+        },
+        "entity_replacement": {
+          "n": 46,
+          "n_hallucinated": 46,
+          "example_recall": 0.9565217391304348,
+          "word_f1": 0.22073578595317725
+        },
+        "fabricated_info": {
+          "n": 44,
+          "n_hallucinated": 44,
+          "example_recall": 1.0,
+          "word_f1": 0.7413554633471646
+        },
+        "none": {
+          "n": 294,
+          "n_hallucinated": 0,
+          "example_recall": null,
+          "word_f1": 0.0
+        },
+        "number_error": {
+          "n": 59,
+          "n_hallucinated": 59,
+          "example_recall": 1.0,
+          "word_f1": 0.37462235649546827
+        },
+        "omission": {
+          "n": 46,
+          "n_hallucinated": 46,
+          "example_recall": 0.7608695652173914,
+          "word_f1": 0.1721311475409836
+        }
+      },
+      "per_domain": {
+        "Agriculture": {
+          "n": 76,
+          "example_f1": 0.6796116504854369,
+          "accuracy": 0.5657894736842105,
+          "example_precision": 0.5384615384615384,
+          "example_recall": 0.9210526315789473,
+          "word_f1": 0.3641456582633053
+        },
+        "Bangladesh Affairs": {
+          "n": 74,
+          "example_f1": 0.6981132075471698,
+          "accuracy": 0.5675675675675675,
+          "example_precision": 0.5362318840579711,
+          "example_recall": 1.0,
+          "word_f1": 0.3261390887290168
+        },
+        "Education": {
+          "n": 78,
+          "example_f1": 0.6782608695652174,
+          "accuracy": 0.5256410256410257,
+          "example_precision": 0.5131578947368421,
+          "example_recall": 1.0,
+          "word_f1": 0.3482142857142857
+        },
+        "Government Services": {
+          "n": 64,
+          "example_f1": 0.651685393258427,
+          "accuracy": 0.515625,
+          "example_precision": 0.5087719298245614,
+          "example_recall": 0.90625,
+          "word_f1": 0.3106267029972752
+        },
+        "Healthcare": {
+          "n": 72,
+          "example_f1": 0.6601941747572816,
+          "accuracy": 0.5138888888888888,
+          "example_precision": 0.5074626865671642,
+          "example_recall": 0.9444444444444444,
+          "word_f1": 0.24060150375939848
+        },
+        "History": {
+          "n": 68,
+          "example_f1": 0.673469387755102,
+          "accuracy": 0.5294117647058824,
+          "example_precision": 0.515625,
+          "example_recall": 0.9705882352941176,
+          "word_f1": 0.33004926108374383
+        },
+        "Science & Technology": {
+          "n": 76,
+          "example_f1": 0.6915887850467289,
+          "accuracy": 0.5657894736842105,
+          "example_precision": 0.5362318840579711,
+          "example_recall": 0.9736842105263158,
+          "word_f1": 0.35294117647058826
+        },
+        "Universities": {
+          "n": 80,
+          "example_f1": 0.6666666666666666,
+          "accuracy": 0.55,
+          "example_precision": 0.5294117647058824,
+          "example_recall": 0.9,
+          "word_f1": 0.4
+        }
+      }
+    },
+    {
+      "name": "lexical-overlap[morph]",
+      "n_examples": 588,
+      "word_level": {
+        "precision": 0.2948960302457467,
+        "recall": 0.4968152866242038,
+        "f1": 0.3701067615658363,
+        "support": 942,
+        "tp": 468,
+        "fp": 1119,
+        "fn": 474
+      },
+      "example_level": {
+        "precision": 0.5489795918367347,
+        "recall": 0.9149659863945578,
+        "f1": 0.6862244897959183,
+        "accuracy": 0.5816326530612245,
+        "auroc": 0.65857397380721,
+        "n": 588
+      },
+      "span_level": {
+        "exact": 0.2108843537414966,
+        "partial": 0.7312925170068028,
+        "precision": 0.05656934306569343,
+        "recall": 0.2108843537414966,
+        "f1": 0.08920863309352518,
+        "n_gold": 294,
+        "n_unusable": 0
+      },
+      "per_type": {
+        "contradiction": {
+          "n": 58,
+          "n_hallucinated": 58,
+          "example_recall": 0.9655172413793104,
+          "word_f1": 0.3917525773195876
+        },
+        "date_error": {
+          "n": 41,
+          "n_hallucinated": 41,
+          "example_recall": 1.0,
+          "word_f1": 0.5283018867924528
+        },
+        "entity_replacement": {
+          "n": 46,
+          "n_hallucinated": 46,
+          "example_recall": 0.9130434782608695,
+          "word_f1": 0.19827586206896552
+        },
+        "fabricated_info": {
+          "n": 44,
+          "n_hallucinated": 44,
+          "example_recall": 1.0,
+          "word_f1": 0.7559523809523809
+        },
+        "none": {
+          "n": 294,
+          "n_hallucinated": 0,
+          "example_recall": null,
+          "word_f1": 0.0
+        },
+        "number_error": {
+          "n": 59,
+          "n_hallucinated": 59,
+          "example_recall": 1.0,
+          "word_f1": 0.4468864468864469
+        },
+        "omission": {
+          "n": 46,
+          "n_hallucinated": 46,
+          "example_recall": 0.5869565217391305,
+          "word_f1": 0.11320754716981132
+        }
+      },
+      "per_domain": {
+        "Agriculture": {
+          "n": 76,
+          "example_f1": 0.6736842105263158,
+          "accuracy": 0.5921052631578947,
+          "example_precision": 0.5614035087719298,
+          "example_recall": 0.8421052631578947,
+          "word_f1": 0.41114982578397213
+        },
+        "Bangladesh Affairs": {
+          "n": 74,
+          "example_f1": 0.7058823529411765,
+          "accuracy": 0.5945945945945946,
+          "example_precision": 0.5538461538461539,
+          "example_recall": 0.972972972972973,
+          "word_f1": 0.3588235294117647
+        },
+        "Education": {
+          "n": 78,
+          "example_f1": 0.6972477064220184,
+          "accuracy": 0.5769230769230769,
+          "example_precision": 0.5428571428571428,
+          "example_recall": 0.9743589743589743,
+          "word_f1": 0.39779005524861877
+        },
+        "Government Services": {
+          "n": 64,
+          "example_f1": 0.6746987951807228,
+          "accuracy": 0.578125,
+          "example_precision": 0.5490196078431373,
+          "example_recall": 0.875,
+          "word_f1": 0.34
+        },
+        "Healthcare": {
+          "n": 72,
+          "example_f1": 0.6732673267326733,
+          "accuracy": 0.5416666666666666,
+          "example_precision": 0.5230769230769231,
+          "example_recall": 0.9444444444444444,
+          "word_f1": 0.2822085889570552
+        },
+        "History": {
+          "n": 68,
+          "example_f1": 0.6526315789473685,
+          "accuracy": 0.5147058823529411,
+          "example_precision": 0.5081967213114754,
+          "example_recall": 0.9117647058823529,
+          "word_f1": 0.33125
+        },
+        "Science & Technology": {
+          "n": 76,
+          "example_f1": 0.7184466019417476,
+          "accuracy": 0.618421052631579,
+          "example_precision": 0.5692307692307692,
+          "example_recall": 0.9736842105263158,
+          "word_f1": 0.3806228373702422
+        },
+        "Universities": {
+          "n": 80,
+          "example_f1": 0.6875,
+          "accuracy": 0.625,
+          "example_precision": 0.5892857142857143,
+          "example_recall": 0.825,
+          "word_f1": 0.46557377049180326
+        }
+      }
+    }
+  ],
+  "latency": null,
+  "dataset_caveats": {
+    "unlearnable_rows": 0,
+    "span_token_mismatch": 0,
+    "non_bangla_rows": 0,
+    "foreign_script_rows": 27,
+    "context_truncated_rows": 0
+  }
+}

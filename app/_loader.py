@@ -11,8 +11,10 @@ weights, a LoRA run saves an adapter that needs its base model loaded first.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -62,6 +64,99 @@ def default_checkpoint() -> Path | None:
     found = find_checkpoints()
     preferred = [p for p in found if p.name == cfg.DEMO_CHECKPOINT]
     return (preferred or found or [None])[0]
+
+
+#: The languages the final system serves: a main model and a question check each.
+LANGUAGES = {"bn": "Bangla", "en": "English"}
+
+
+def checkpoint_for(lang: str) -> Path | None:
+    """The main model for a language, or None if it has not been trained."""
+    if lang == "bn":
+        return default_checkpoint()
+    found = [p for p in find_checkpoints() if p.name == cfg.DEMO_CHECKPOINT_EN]
+    return found[0] if found else None
+
+
+def detect_language(*texts: str) -> str:
+    """"bn" if the text has more Bengali than Latin letters, else "en"."""
+    text = " ".join(texts)
+    bengali = len(re.findall(r"[\u0980-\u09FF]", text))
+    latin = len(re.findall(r"[A-Za-z]", text))
+    return "bn" if bengali > latin else "en"
+
+
+#: Sentences that decline to answer. Kept narrow on purpose: a fact such as
+#: "the law does not mention fines" must still be checked.
+_REFUSALS = [
+    re.compile(unicodedata.normalize("NFC", p), re.IGNORECASE)
+    for p in (
+        r"\bunable to (answer|determine)\b",
+        r"\b(can ?not|can't|could not|couldn't) (be )?answer(ed)?\b",
+        r"\b(passages?|context|text|documents?)( provided| given)? (do|does|did)( not|n't) (provide|contain|mention|include|specify|have)\b",
+        r"\b(not enough|insufficient|no) information\b.*\b(passages?|context|text|documents?|answer)\b",
+        r"^i (do not|don't) know\b",
+        r"উত্তর (দেওয়া|দেয়া|প্রদান করা) (সম্ভব (নয়|না|হচ্ছে না)|যাচ্ছে না|যায় না)",
+        r"(অনুচ্ছেদে|প্রসঙ্গে|প্রেক্ষাপটে|কনটেক্সটে|তথ্যসূত্রে|লেখায়|পাঠ্যে).*(তথ্য নেই|উল্লেখ নেই|বলা নেই|উল্লেখ করা হয়নি|বলা হয়নি)",
+        r"^আমি (এটি |এটা |উত্তরটি )?জানি না",
+    )
+]
+
+
+def is_refusal(answer: str) -> bool:
+    """True if every sentence of the answer only says it cannot answer."""
+    text = unicodedata.normalize("NFC", answer).replace("’", "'")
+    parts = [s.strip() for s in re.split(r"(?<=[.!?।])\s+|\n+", text) if s.strip()]
+    return bool(parts) and all(any(p.search(s) for p in _REFUSALS) for s in parts)
+
+
+def key_words(context: str, words: list[str], labels: list[int]) -> list[int]:
+    """Within each flagged span, the words that are absent from the passage.
+
+    For display only: the English model learned RAGTruth's phrase-long marks,
+    so it flags "was completed in 1925" where only "1925" is wrong. A span
+    whose words all occur in the passage has no key word and is left at 0.
+    """
+    absent = LexicalOverlapBaseline(mode="morph").predict_words(context, words)
+    return [int(bool(lab) and bool(a) and w.lower().strip(".,;:!?") not in _FUNCTION_WORDS)
+            for w, lab, a in zip(words, labels, absent)]
+
+
+_FUNCTION_WORDS = set(
+    "a an the and or but of to in on at by for from with as is are was were be been it its this that these those "
+    "he she they his her their has have had do does did will would can could may might not also about".split()
+)
+
+
+def final_verdict(res: dict, qc: dict | None, answer: str = "") -> dict:
+    """One verdict from both checks: hallucinated if either one fires.
+
+    ``res`` is the main model's result (words the passage does not support),
+    ``qc`` the question check's (does the answer address the question), or
+    None when there is no question or no question check. An answer that only
+    declines to answer makes no claim, so it is "no_answer", never
+    hallucinated.
+    """
+    unsupported = bool(res["hallucinated"])
+    off_topic = None if qc is None else bool(qc["off_topic"])
+    base = {"unsupported": unsupported, "off_topic": off_topic}
+    if is_refusal(answer):
+        return {**base, "verdict": "no_answer", "hallucinated": False,
+                "reasons": ["The LLM declined to answer, so there is no claim to check"]}
+    reasons = []
+    if unsupported:
+        n = sum(res["word_labels"])
+        key = [w.strip(".,;:!?") for w, k in zip(res["words"], res.get("key_words") or []) if k]
+        if key:
+            reasons.append("Not supported by the passage. Not found there: " + ", ".join(dict.fromkeys(key)))
+        else:
+            reasons.append(f"Not supported by the passage: {n} word{'s' if n != 1 else ''} marked in red")
+    if off_topic:
+        reasons.append("Does not answer the question")
+    bad = bool(reasons)
+    if not bad:
+        reasons.append("Supported by the passage" + ("" if qc is None else " and answers the question"))
+    return {**base, "verdict": "hallucinated" if bad else "not_hallucinated", "hallucinated": bad, "reasons": reasons}
 
 
 def _warm_up(bundle: Bundle) -> Bundle:
@@ -114,6 +209,10 @@ def load_bundle(checkpoint: str | Path | None = None, device: str = "cpu") -> Bu
     path = Path(checkpoint)
     run_name = path.name
     metrics = _metrics_for(run_name)
+    if not metrics:
+        # Without it the word cutting and max length would be guessed, and the
+        # marks would silently differ from what the model was trained to do.
+        raise FileNotFoundError(f"{cfg.METRICS_DIR / (run_name + '.json')} is missing; it holds the settings {run_name} was trained with")
     backbone = metrics.get("backbone", cfg.BACKBONE)
     max_length = int(metrics.get("max_length") or DEFAULT_MAX_LENGTH)
     # Runs predating word_scheme were trained on whitespace-split answers.
@@ -192,6 +291,10 @@ def analyze(
         "latency_ms": latency_ms,
         "threshold": threshold,
     }
+
+    # Bangla marks are already word-exact; English ones are phrase-long.
+    if "ragtruth" in bundle.name:
+        result["key_words"] = key_words(context, out["words"], out["word_labels"])
 
     if with_baseline:
         bl = LexicalOverlapBaseline(mode="morph")

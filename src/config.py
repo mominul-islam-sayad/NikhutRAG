@@ -28,9 +28,13 @@ CHECKPOINT_DIR = OUTPUT_DIR / "checkpoints"
 METRICS_DIR = OUTPUT_DIR / "metrics"
 PLOTS_DIR = OUTPUT_DIR / "plots"
 
-#: Checkpoint the UI and API open with: one of the three headline runs, the seed
-#: with the best *validation* word F1. If it is missing, the first one found is used.
-DEMO_CHECKPOINT = "banglabert-full-e10-s42"
+#: Checkpoint the UI and API open with: the model retrained on reworded answers.
+#: Of its three seeds, 43 marks most precisely on *validation* (word precision
+#: 0.909, 0.20 extra words per caught answer) and flags the fewest correct
+#: answers (5 of 294). If it is missing, the first one found is used.
+DEMO_CHECKPOINT = "banglabert-full-bangla_plus_reworded-e10-s43"
+#: The English main model: the RAGTruth arm.
+DEMO_CHECKPOINT_EN = "ModernBERT-base-full-ragtruth"
 
 
 # --------------------------------------------------------------------------

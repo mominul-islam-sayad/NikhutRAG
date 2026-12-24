@@ -33,3 +33,9 @@ data/ragtruth*.csv
 .DS_Store
 Thumbs.db
 .venv-dml/
+
+# Relevance model weights; its metrics are kept in outputs/metrics/relevance/
+outputs/relevance/
+
+# SQuAD v1.1, for the English question check. Public; see src/relevance.py.
+data/squad/
