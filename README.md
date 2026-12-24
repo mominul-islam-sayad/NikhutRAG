@@ -1,2 +1,93 @@
 # NikhutRAG
-An Efficient and Lightweight Hallucination Detection Framework for RAG Using SLMs
+
+An Efficient and Lightweight Hallucination Detection Framework for RAG Using SLMs.
+Final-year design project, CSE, United International University.
+
+Give it a **context**, a **question** and an **LLM's answer**. It returns one verdict, in
+Bangla or English, using small models that run on an ordinary PC with no API calls.
+
+| Verdict | Meaning |
+|---|---|
+| Not hallucinated | The context supports the answer, and it answers the question |
+| Hallucinated | The context does not support it (the words are marked), or it does not answer the question |
+| No answer given | The LLM declined to answer, so there is no claim to check |
+
+## How it works
+
+Each language has two small encoders, and either one can flag the answer.
+
+1. **Context check** (the main model). Reads context, question and answer together and
+   classifies every answer word as supported or not. Bangla: BanglaBERT (110M parameters).
+   English: ModernBERT-base (150M).
+2. **Question check.** Reads only the question and the answer, and decides whether the answer
+   addresses the question. The context check misses this case almost entirely.
+
+## Results
+
+**Context check, Bangla** (588 test answers, no passage shared with training):
+
+| System | Example F1 | Word F1 | Span F1 |
+|---|---|---|---|
+| Word-overlap baseline | 0.686 | 0.370 | 0.089 |
+| Gemma 4 12B as judge | 0.849 | 0.755 | 0.479 |
+| BanglaBERT, 3 seeds | 0.924 ± 0.004 | 0.835 ± 0.007 | 0.583 ± 0.016 |
+| BanglaBERT + 1,000 reworded answers, 3 seeds | 0.930 ± 0.009 | 0.841 ± 0.011 | 0.582 ± 0.032 |
+
+**Context check, English** (official RAGTruth test set, 2,700 answers, one seed): example F1
+**76.6%**. Published: Luna 65.4%, LettuceDetect-base 76.1%, LettuceDetect-large 79.2%.
+Word-overlap baseline: 51.9%.
+
+**Question check** (accuracy on automatically built question-answer pairs, one seed):
+
+| Language | Word-overlap baseline | Model |
+|---|---|---|
+| Bangla | 69.1% | 89.4% |
+| English | 76.7% | 92.9% |
+
+**Speed** (both checks, CPU, median of 30 test examples): Bangla 127 ms, English 509 ms.
+
+## Known limits
+
+- English misses the project's 200 ms target.
+- The English model raises false alarms on contexts of only one or two sentences, and on
+  answers of only a few words.
+- English marks whole phrases, as RAGTruth's annotators did. The demo shows the words missing
+  from the context in red and the rest of the phrase with a dotted underline.
+- The Bangla model is weakest on swapped names and on answers that leave something out.
+- The question-check pairs were made by swapping questions, not labelled by people. The
+  check can still confuse "when" with "where" for the same event.
+
+## Run the demo
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py
+```
+
+The API gives the same verdict and detects the language:
+`.venv\Scripts\python.exe -m uvicorn app.api:app`, then POST `question`, `context` and
+`answer` to `/detect`.
+
+**The trained models are not in this repository** because they are too large. The demo needs
+these folders under `outputs/`:
+
+- `checkpoints/banglabert-full-bangla_plus_reworded-e10-s43`
+- `checkpoints/ModernBERT-base-full-ragtruth`
+- `relevance/banglabert-qcheck-s42`
+- `relevance/ModernBERT-base-qcheck-squad-s42`
+
+## Code
+
+| Path | Contents |
+|---|---|
+| `src/train.py`, `src/data.py`, `src/model.py` | Context check: data, training, inference |
+| `src/relevance.py` | Question check: data, training, inference |
+| `src/evaluate.py`, `src/baselines.py` | Metrics and the word-overlap baseline |
+| `src/llm_judge.py` | LLM-as-a-judge comparison |
+| `app/` | Streamlit demo and FastAPI backend |
+| `outputs/metrics/` | Scores of every run |
+| `data/` | The Bangla dataset and the reworded answers |
+
+RAGTruth and SQuAD are not included. See `src/data_ragtruth.py` and `src/relevance.py`.

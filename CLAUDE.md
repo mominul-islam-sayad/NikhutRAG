@@ -463,7 +463,7 @@ numbers are too coarse to rank these two.
 The latency and "peak memory" rows above suffer the same measurement flaws described
 for the 4,000-row runs.
 
-## Reworded answers — main model retrained 2026-12-20 (branch `reworded-training`)
+## Reworded answers — main model retrained 2026-12-20
 
 The headline model flagged correct answers whenever they were longer and reworded, because the
 4,000-row answers stay close to the passage wording. 1,000 reworded answers were added
@@ -485,7 +485,9 @@ retrained with the same settings: `--csv data/bangla_plus_reworded.csv --device 
 - **Not settled:** the same AI wrote the 1,000 training answers and the 60-answer check
   (`data/long_check_60.csv`), so part of the gain may be its writing style.
 - `data/reworded/review_100_ai_filled.csv` was filled in by an AI. It is not a human check.
-- The demo still opens `banglabert-full-e10-s42`. Rerun the comparison: `python data/reworded/compare.py 42`.
+- The demo opens seed 43 of the retrained model, chosen on validation: word precision 0.909, 0.20
+  extra words per caught answer, 5 of 294 correct answers flagged (seed 42: 0.877, 0.33, 9; seed 44:
+  0.897, 0.25, 14). Rerun the comparison: `python data/reworded/compare.py 42`.
 
 ## RAGTruth arm — full run done 2026-12-20
 
@@ -540,6 +542,40 @@ $env:HF_HUB_OFFLINE=1
 - **Comparable with published work: example-level F1 only.** Our span F1 needs exact word
   boundaries; published span scores on RAGTruth are computed differently.
 
+## Question check and the one-verdict demo — done 2026-12-24
+
+**Goal:** context + question + answer in, one verdict out, in Bangla and English. An answer is
+hallucinated if the context check (main model) or the question check (`src/relevance.py`) fires.
+A pure refusal gives "No answer given" (`app/_loader.py:is_refusal`, a narrow word rule).
+
+The main models practically ignore the question: of correct answers paired with another question
+about the same passage, they flag 3–10 of 257. The question check reads question + answer only.
+
+| one seed (42) | word overlap acc | model acc | hand-written probes |
+|---|---|---|---|
+| Bangla (BanglaBERT, with short answers) | 0.691 | **0.894** | 18/20 |
+| English (ModernBERT, RAGTruth QA + SQuAD) | 0.767 | **0.929** | 18/20 |
+
+| both checks together | context check alone | both |
+|---|---|---|
+| Bangla, seed 43: swapped questions caught | 3 / 257 | 239 / 257 |
+| Bangla, seed 43: ex F1, normal test | 0.921 | 0.916 |
+| English: swapped, same passage (SQuAD) | 9 / 150 | 138 / 150 |
+| English: ex F1, RAGTruth QA test | 0.675 | 0.660 (0.610 without the refusal rule) |
+
+- Off-topic pairs are built by swapping questions, not labelled. The probes guided the fixes, so
+  18/20 is not an independent score. The test sets hold no off-topic answers, so F1 cannot rise there.
+- English trained on RAGTruth alone scored 98.7% but 10/20 on the probes: it learned only the subject.
+- **Report 76.6% (context check alone) as the RAGTruth result.** The question check is separate.
+- English false alarms: 3/10 correct answers on a two-sentence context (0/10 on a longer one),
+  31/120 on answers of a few words.
+- English marks are phrase-long (RAGTruth QA gold spans: median 14 words). `key_words` narrows them
+  for display only; it does not change the metrics.
+- Latency, both checks, CPU, 30 test examples: Bangla 127 ms median, 172 ms p95; English 509 / 766 ms.
+- A checkpoint needs its metrics JSON: it holds `word_scheme` and `max_length`. Loading without it is an error.
+- DirectML training runs out of memory if the Windows page file is small. Use `--one-epoch` and rerun
+  until exit code 0; it resumes from `outputs/relevance/partial/`.
+
 ## Repo layout
 
 ```
@@ -558,6 +594,7 @@ $env:HF_HUB_OFFLINE=1
 │   ├── train.py         # full vs LoRA; always prints the baseline beside the model
 │   ├── evaluate.py      # word/example/span metrics, AUROC, latency, efficiency
 │   ├── baselines.py     # lexical string-match baseline, exact + morph
+│   ├── relevance.py     # question check: does the answer address the question
 │   ├── latency.py       # re-time saved checkpoints, CPU and GPU, same 30 examples
 │   ├── summarize.py     # mean ± std across seeds
 │   ├── llm_judge.py     # local LLM-as-a-judge via llama.cpp, same metrics

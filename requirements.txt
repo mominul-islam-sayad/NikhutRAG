@@ -27,7 +27,7 @@ matplotlib>=3.9
 # UI demo and API. The FYDP-I paper's software stack (p.17) commits to a
 # FastAPI backend served by Uvicorn alongside the Streamlit dashboard, so
 # Streamlit alone does not satisfy the paper.
-streamlit>=1.38
+streamlit>=1.50
 fastapi>=0.115
 uvicorn>=0.30
 
