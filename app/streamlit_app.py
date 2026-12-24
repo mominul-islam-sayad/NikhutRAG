@@ -103,6 +103,26 @@ def set_example(lang: str, name: str) -> None:
     st.session_state.pop("checked", None)
 
 
+#: The models offered for a side-by-side comparison, per language. Each one makes
+#: a single point against the main model; the other runs stay out of the demo.
+COMPARE = {
+    "bn": {
+        "banglabert-full-e10-s43": "Before retraining (same seed)",
+        "banglabert-lora-e10-s43": "LoRA version (before retraining)",
+        "mmBERT-base-lora": "mmBERT (bigger, multilingual)",
+    },
+    "en": {},
+}
+
+
+def selected_example(lang: str) -> str | None:
+    """The example whose text is in the boxes now, or None once it was edited."""
+    for name, ex in EXAMPLES[lang].items():
+        if all(st.session_state.get(f"{field}_{lang}") == text for field, text in ex.items()):
+            return name
+    return None
+
+
 # Readable names for the sidebar; a run not listed here shows its folder name.
 MODEL_LABELS = {
     "banglabert-full": "BanglaBERT, full fine-tuning (first run)",
@@ -238,11 +258,11 @@ with st.sidebar:
         st.warning("No question check for this language yet, so only the passage is checked.")
     else:
         st.info(f"**Question check**  \n{model_label(check.name)}")
-    # Other main models of the same language, for a side-by-side comparison.
-    others = [p for p in find_checkpoints() if p != main and (cfg.METRICS_DIR / f"{p.name}.json").exists() and (("ragtruth" in p.name) == (lang == "en"))]
+    found = {p.name: p for p in find_checkpoints()}
+    others = [n for n in COMPARE[lang] if n in found and (cfg.METRICS_DIR / f"{n}.json").exists()]
     if others and st.toggle("Compare another model", value=False):
-        picked = st.selectbox("Other models", others, format_func=lambda p: model_label(p.name))
-        other_choice = str(picked)
+        picked = st.selectbox("Compare with", others, format_func=lambda n: COMPARE[lang].get(n, n))
+        other_choice = str(found[picked])
     details = st.toggle("Show details", value=False, help="Lexical baseline, per-word probabilities, test scores and threshold.")
     threshold = st.slider("Span threshold", 0.05, 0.95, 0.5, 0.05) if details else 0.5
 
@@ -268,11 +288,19 @@ if details:
 # ---- input -----------------------------------------------------------------
 for field, text in EXAMPLES[lang]["Wrong fact"].items():
     st.session_state.setdefault(f"{field}_{lang}", text)
+picked_example = selected_example(lang)
+if picked_example:
+    slug = f"example_{lang}_{picked_example}".replace(" ", "-")
+    st.markdown(
+        f"<style>.st-key-{slug} button {{border: 2px solid #3b82f6 !important; background: rgba(59,130,246,.18) !important}}"
+        f".st-key-{slug} button p {{font-weight: 700}}</style>",
+        unsafe_allow_html=True,
+    )
 for col, name in zip(st.columns([1.2, 1, 1, 1, 1, 3]), [None, *EXAMPLES[lang]]):
     if name is None:
         col.markdown("**Try an example:**")
     else:
-        col.button(name, key=f"example_{lang}_{name}", on_click=set_example, args=(lang, name), width="stretch")
+        col.button(f"✓ {name}" if name == picked_example else name, key=f"example_{lang}_{name}", on_click=set_example, args=(lang, name), width="stretch")
 left, right = st.columns(2)
 with left:
     question = st.text_area("Question", height=68, key=f"question_{lang}")
@@ -308,7 +336,7 @@ if st.session_state.get("checked") == inputs:
             st.markdown(f"**Main model** · {model_label(bundle.name)}")
             show_result(bundle, res, qc, answer, details)
         with col_other:
-            st.markdown(f"**Comparison model** · {model_label(other.name)}")
+            st.markdown(f"**Comparison model** · {COMPARE[lang][other.name]}")
             show_result(other, other_res, qc, answer, details)
 
     if details:
