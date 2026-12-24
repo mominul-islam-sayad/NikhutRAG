@@ -78,6 +78,9 @@ python -m venv .venv
 .venv\Scripts\python.exe -m streamlit run app/streamlit_app.py
 ```
 
+After the first setup, just double-click `start_demo.bat`. It opens the demo in the browser; close
+its window to stop it.
+
 The API gives the same verdict and detects the language:
 `.venv\Scripts\python.exe -m uvicorn app.api:app`, then POST `question`, `context` and
 `answer` to `/detect`.
